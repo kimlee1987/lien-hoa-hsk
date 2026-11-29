@@ -17,14 +17,14 @@ export default function HanziStrokeAnimation({ character, onQuizComplete }: { ch
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [quizResult, setQuizResult] = useState<string>("");
-  const [strokeNumber, setStrokeNumber] = useState(1);
+  const [strokeNumber, setStrokeNumber] = useState(1);\n  const [strokeCount, setStrokeCount] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
     setError("");
     setQuizResult("");
-    setStrokeNumber(1);
+    setStrokeNumber(1);\n    setStrokeCount(0);
     const element = targetRef.current;
     if (!element) return;
     element.replaceChildren();
@@ -83,7 +83,7 @@ export default function HanziStrokeAnimation({ character, onQuizComplete }: { ch
       <div className="flex flex-wrap gap-2 mt-3">
         <button type="button" disabled={loading || !!error} onClick={() => writerRef.current?.animateCharacter()} className="px-3 py-2 rounded-lg bg-blue-700 text-white text-sm disabled:opacity-50">Phát lại tất cả nét</button>
         <button type="button" disabled={loading || !!error} onClick={() => writerRef.current?.animateStroke(strokeNumber - 1)} className="px-3 py-2 rounded-lg border text-sm disabled:opacity-50">Phát nét {strokeNumber}</button>
-        <button type="button" disabled={loading || !!error} onClick={() => setStrokeNumber((n) => n >= 20 ? 1 : n + 1)} className="px-3 py-2 rounded-lg border text-sm disabled:opacity-50">Chọn nét kế</button>
+        <button type="button" disabled={loading || !!error} onClick={() => setStrokeNumber((n) => n >= (strokeCount || 20) ? 1 : n + 1)} className="px-3 py-2 rounded-lg border text-sm disabled:opacity-50">Nét kế / {strokeCount || "?"}</button>
         <button type="button" disabled={loading || !!error} onClick={() => { setQuizResult(""); writerRef.current?.quiz({ onComplete: (result) => { setQuizResult(`Hoàn thành! Số lỗi ghi nhận: ${result.totalMistakes}`); onQuizComplete?.(result.totalMistakes); } }); }} className="px-3 py-2 rounded-lg bg-emerald-700 text-white text-sm disabled:opacity-50">Luyện theo thứ tự nét</button>
       </div>
       {quizResult && <p role="status" className="mt-2 text-sm text-emerald-700">{quizResult}</p>}
