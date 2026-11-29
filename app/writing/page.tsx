@@ -21,7 +21,7 @@ export default function HanziWriting(){
  const [completed,setCompleted]=useState<Record<string,number>>({});
  const [saved,setSaved]=useState(false);
  useEffect(()=>{try{const raw=localStorage.getItem("lienhoa-writing-completed");if(raw)setCompleted(JSON.parse(raw));}catch{}},[]);
- function finishPractice(){const next={...completed,[c.char:(completed[c.char]||0)+1};setCompleted(next);try{localStorage.setItem("lienhoa-writing-completed",JSON.stringify(next));}catch{}setSaved(true);}
+ function finishPractice(){const next={...completed,[c.char]:(completed[c.char]||0)+1};setCompleted(next);try{localStorage.setItem("lienhoa-writing-completed",JSON.stringify(next));}catch{}setSaved(true);}
 
  const canvasRef=useRef<HTMLCanvasElement|null>(null);
  const drawing=useRef(false);
