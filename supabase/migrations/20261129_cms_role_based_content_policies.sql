@@ -1,0 +1,3 @@
+-- Role-based CMS policies were applied directly to the Supabase project.
+-- Keep this migration artifact for repository documentation. Review current policies
+-- against live pg_policies before re-applying to any other database.
