@@ -1,12 +1,13 @@
 "use client";
 import Link from "next/link";
-import { BookOpen, LayoutDashboard, Layers3, Languages, ClipboardCheck, Bot, Shield, LogIn, GraduationCap, BrainCircuit } from "lucide-react";
+import { BookOpen, LayoutDashboard, Layers3, Languages, ClipboardCheck, Bot, Shield, LogIn, GraduationCap, BrainCircuit, Pencil } from "lucide-react";
 const nav = [
   {href:"/",label:"Tổng quan",icon:LayoutDashboard},
   {href:"/levels",label:"Lộ trình HSK 1–9",icon:Layers3},
   {href:"/vocabulary",label:"Từ vựng",icon:Languages},
   {href:"/grammar",label:"Ngữ pháp",icon:GraduationCap},
   {href:"/quiz",label:"Trắc nghiệm từ vựng",icon:BrainCircuit},
+  {href:"/writing",label:"Luyện viết chữ Hán",icon:Pencil},
   {href:"/skills",label:"4 kỹ năng",icon:BookOpen},
   {href:"/mock-exams",label:"Thi thử",icon:ClipboardCheck},
   {href:"/ai-tutor",label:"AI Tutor",icon:Bot},
