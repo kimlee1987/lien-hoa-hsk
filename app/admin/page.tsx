@@ -1,0 +1,2 @@
+import Sidebar from "@/components/Sidebar";
+export default function Admin(){return <div className="md:flex min-h-screen"><Sidebar/><main className="p-8 flex-1"><h1 className="text-3xl font-bold">CMS Admin</h1><p className="mt-3 text-slate-500">Quản lý nội dung, cấp độ, bài học, từ vựng, ngữ pháp và hoạt động. Giao diện quản trị chưa bật thao tác dữ liệu.</p><div className="grid md:grid-cols-3 gap-4 mt-6">{["Curriculum","Lessons","Vocabulary","Grammar","Activities","User roles"].map(m=><div key={m} className="bg-white rounded-xl border p-5">{m}</div>)}</div></main></div>}
