@@ -23,6 +23,8 @@ Use the anon/publishable key in client code only. Protect privileged operations 
 - Email magic-link sign-in UI and PKCE auth callback
 - HSK level overview (curriculum placeholder)
 - Searchable beginner vocabulary cards (sample data)
+- HSK 1 flashcard review with locally saved known-word tracking
+- 10-question HSK 1 vocabulary quiz with immediate feedback, scoring, and answer review
 - Beginner grammar cards (sample content, review required)
 - Local-device progress checklist
 - Placeholder pages for four skills, mock exams, AI tutor, CMS admin
