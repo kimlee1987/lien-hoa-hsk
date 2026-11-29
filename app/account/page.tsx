@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 export default function Account() {
   const [email, setEmail] = useState("");
@@ -32,7 +33,7 @@ export default function Account() {
       <input id="email" className="border rounded-lg p-3 w-full" type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="Email của bạn" />
       <button disabled={sending} onClick={signIn} className="mt-3 bg-blue-700 disabled:opacity-60 text-white rounded-lg p-3 w-full">{sending ? "Đang gửi…" : "Gửi liên kết đăng nhập"}</button>
       {status && <p role="status" className="mt-3 text-sm">{status}</p>}
-      <a href="/" className="block text-center text-sm text-blue-700 mt-5">← Quay lại trang chủ</a>
+      <Link href="/" className="block text-center text-sm text-blue-700 mt-5">← Quay lại trang chủ</Link>
     </section>
   </main>;
 }
