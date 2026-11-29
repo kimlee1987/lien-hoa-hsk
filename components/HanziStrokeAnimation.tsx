@@ -25,7 +25,8 @@ export default function HanziStrokeAnimation({ character, onQuizComplete }: { ch
     setLoading(true);
     setError("");
     setQuizResult("");
-    setStrokeNumber(1);\n    setStrokeCount(0);
+    setStrokeNumber(1);
+    setStrokeCount(0);
     const element = targetRef.current;
     if (!element) return;
     element.replaceChildren();
