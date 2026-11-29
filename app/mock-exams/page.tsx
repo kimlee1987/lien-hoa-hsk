@@ -1,0 +1,2 @@
+import Sidebar from "@/components/Sidebar";
+export default function MockExams(){return <div className="md:flex min-h-screen"><Sidebar/><main className="p-8 flex-1"><h1 className="text-3xl font-bold">Thi thử HSK</h1><p className="mt-3 text-slate-500">Bộ đề, bộ đếm giờ, chấm điểm và phân tích kết quả sẽ được phát triển.</p></main></div>}
