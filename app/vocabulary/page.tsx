@@ -82,7 +82,7 @@ export default function Vocabulary() {
         .toLowerCase()
         .includes(query.trim().toLowerCase()),
     ),
-    [query],
+    [query, words],
   );
 
   function toggleKnown(hanzi: string) {
