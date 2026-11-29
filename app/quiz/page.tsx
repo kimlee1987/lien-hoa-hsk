@@ -2,7 +2,9 @@
 import { useState } from "react";
 import Sidebar from "@/components/Sidebar";
 
-const quiz = [
+type QuizQuestion = [hanzi: string, pinyin: string, meaning: string, options: string[]];
+
+const quiz: QuizQuestion[] = [
   ["你好","nǐ hǎo","xin chào",["xin chào","tạm biệt","cảm ơn","sách"]],
   ["我","wǒ","tôi, mình",["bạn","tôi, mình","người","giáo viên"]],
   ["你","nǐ","bạn",["cô ấy","anh ấy","bạn","học sinh"]],
