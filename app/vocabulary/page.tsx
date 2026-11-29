@@ -3,8 +3,9 @@
 import { useMemo, useState, useEffect } from "react";
 import Sidebar from "@/components/Sidebar";
 import Link from "next/link";
+import { createClient } from "@/lib/supabase/client";
 
-const words = [
+const demoWords = [
  {hanzi:"你好",pinyin:"nǐ hǎo",meaning:"xin chào",example:"你好！",translation:"Xin chào!"},
  {hanzi:"我",pinyin:"wǒ",meaning:"tôi, mình",example:"我是学生。",translation:"Tôi là học sinh."},
  {hanzi:"你",pinyin:"nǐ",meaning:"bạn",example:"你好吗？",translation:"Bạn khỏe không?"},
@@ -35,6 +36,9 @@ export default function Vocabulary() {
   const [revealed, setRevealed] = useState(false);
   const [cardIndex, setCardIndex] = useState(0);
   const [known, setKnown] = useState<string[]>([]);
+  const [words, setWords] = useState(demoWords);
+  const [dbLoaded, setDbLoaded] = useState(false);
+  const [dataNotice, setDataNotice] = useState("");
 
   useEffect(() => {
     try {
@@ -84,7 +88,7 @@ export default function Vocabulary() {
         <header className="mb-6">
           <p className="text-blue-700 font-semibold">HỌC TỪ VỰNG</p>
           <h1 className="text-3xl font-bold mt-1">Kho từ vựng</h1>
-          <p className="text-slate-500 mt-2">Tra chữ Hán, pinyin, nghĩa tiếng Việt và ví dụ. Nội dung hiện là bộ từ mẫu khởi đầu.</p>
+          <p className="text-slate-500 mt-2">Tra chữ Hán, pinyin, nghĩa tiếng Việt và ví dụ theo dữ liệu đã xuất bản.</p>
         </header>
 
         <section className="border bg-white rounded-2xl p-4 mb-5">
@@ -129,8 +133,8 @@ export default function Vocabulary() {
           </section>
         ) : (
           <>
-            <input className="border rounded-xl p-3 w-full sm:max-w-xl mb-5" placeholder="Tìm chữ Hán, pinyin hoặc nghĩa…" value={query} onChange={(event) => setQuery(event.target.value)} />
-            <div className="text-sm text-slate-500 mb-3">Hiển thị {filtered.length}/{words.length} từ mẫu HSK 1</div>
+            {dataNotice && <p className="text-sm text-slate-500 mb-2" role="status">{dataNotice}</p>}\n            <input className="border rounded-xl p-3 w-full sm:max-w-xl mb-5" placeholder="Tìm chữ Hán, pinyin hoặc nghĩa…" value={query} onChange={(event) => setQuery(event.target.value)} />
+            <div className="text-sm text-slate-500 mb-3">Hiển thị {filtered.length}/{words.length} từ vựng đã tải {dbLoaded ? "" : "…"}</div>
             <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-3">
               {filtered.map((word) => (
                 <article key={word.hanzi + word.pinyin} className="bg-white border rounded-2xl p-5 shadow-sm">
