@@ -1,0 +1,2 @@
+import Sidebar from "@/components/Sidebar";
+export default function AITutor(){return <div className="md:flex min-h-screen"><Sidebar/><main className="p-8 flex-1"><h1 className="text-3xl font-bold">AI Tutor</h1><p className="mt-3 text-slate-500">Gia sư AI tiếng Trung. Chưa kết nối model/API ở giai đoạn này.</p></main></div>}
