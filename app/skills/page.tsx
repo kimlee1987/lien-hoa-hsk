@@ -1,0 +1,2 @@
+import Sidebar from "@/components/Sidebar";
+export default function Skills(){return <div className="md:flex min-h-screen"><Sidebar/><main className="p-8 flex-1"><h1 className="text-3xl font-bold">Luyện 4 kỹ năng</h1><div className="grid md:grid-cols-2 gap-4 mt-6">{["Nghe","Nói","Đọc","Viết"].map(s=><div className="bg-white border rounded-xl p-5" key={s}><h2 className="text-xl font-semibold">{s}</h2><p className="text-slate-500 mt-2">Module đang trong quá trình xây dựng.</p></div>)}</div></main></div>}
