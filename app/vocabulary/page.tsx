@@ -154,7 +154,8 @@ export default function Vocabulary() {
           </section>
         ) : (
           <>
-            {dataNotice && <p className="text-sm text-slate-500 mb-2" role="status">{dataNotice}</p>}\n            <input className="border rounded-xl p-3 w-full sm:max-w-xl mb-5" placeholder="Tìm chữ Hán, pinyin hoặc nghĩa…" value={query} onChange={(event) => setQuery(event.target.value)} />
+            {dataNotice && <p className="text-sm text-slate-500 mb-2" role="status">{dataNotice}</p>}
+            <input className="border rounded-xl p-3 w-full sm:max-w-xl mb-5" placeholder="Tìm chữ Hán, pinyin hoặc nghĩa…" value={query} onChange={(event) => setQuery(event.target.value)} />
             <div className="text-sm text-slate-500 mb-3">Hiển thị {filtered.length}/{words.length} từ vựng đã tải {dbLoaded ? "" : "…"}</div>
             <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-3">
               {filtered.map((word) => (
