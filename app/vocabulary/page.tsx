@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, useEffect } from "react";
-import Sidebar from "@/components/Sidebar";
+import Sidebar from "@/components/Sidebar";\nimport Link from "next/link";
 
 const words = [
  {hanzi:"你好",pinyin:"nǐ hǎo",meaning:"xin chào",example:"你好！",translation:"Xin chào!"},
@@ -136,7 +136,7 @@ export default function Vocabulary() {
                   <div className="flex justify-between gap-2"><h2 className="text-3xl font-bold text-blue-700">{word.hanzi}</h2><span className="text-sm text-slate-500">{word.pinyin}</span></div>
                   <p className="font-medium mt-2">{word.meaning}</p>
                   <div className="border-t mt-4 pt-3"><p className="text-lg">{word.example}</p><p className="text-slate-500 text-sm">{word.translation}</p></div>
-                  <button onClick={() => toggleKnown(word.hanzi)} className={`mt-4 rounded-lg px-3 py-2 text-sm font-medium ${known.includes(word.hanzi) ? "bg-emerald-100 text-emerald-800" : "border text-slate-700"}`}>
+                  <div className="flex flex-wrap gap-2 mt-3">{Array.from(word.hanzi).filter((glyph)=>/\\p{Script=Han}/u.test(glyph)).map((glyph,index)=><Link key={`${glyph}-${index}`} href={`/writing?char=${encodeURIComponent(glyph)}`} className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">Luyện viết {glyph}</Link>)}</div><button onClick={() => toggleKnown(word.hanzi)} className={`mt-4 rounded-lg px-3 py-2 text-sm font-medium ${known.includes(word.hanzi) ? "bg-emerald-100 text-emerald-800" : "border text-slate-700"}`}>
                     {known.includes(word.hanzi) ? "✓ Đã nhớ" : "Đánh dấu đã nhớ"}
                   </button>
                 </article>
