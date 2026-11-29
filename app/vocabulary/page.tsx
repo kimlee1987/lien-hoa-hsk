@@ -1,0 +1,2 @@
+import Sidebar from "@/components/Sidebar";
+export default function Vocabulary(){return <div className="md:flex min-h-screen"><Sidebar/><main className="p-8 flex-1"><h1 className="text-3xl font-bold">Kho từ vựng</h1><p className="mt-3 text-slate-500">Từ vựng, pinyin, nghĩa tiếng Việt, ví dụ và luyện ghi nhớ sẽ được bổ sung.</p></main></div>}
