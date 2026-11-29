@@ -53,7 +53,7 @@ export default function HanziStrokeAnimation({ character, onQuizComplete }: { ch
               setStrokeCount(Array.isArray(strokeData.strokes) ? strokeData.strokes.length : 0);
               onComplete(data);
             })
-            .catch(onError);
+            .catch((reason: Error) => { setError(reason.message || "Không tải được dữ liệu nét."); setLoading(false); onError(reason); });
         },
       });
       writerRef.current = writer;
