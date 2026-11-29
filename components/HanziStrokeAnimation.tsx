@@ -17,7 +17,8 @@ export default function HanziStrokeAnimation({ character, onQuizComplete }: { ch
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [quizResult, setQuizResult] = useState<string>("");
-  const [strokeNumber, setStrokeNumber] = useState(1);\n  const [strokeCount, setStrokeCount] = useState(0);
+  const [strokeNumber, setStrokeNumber] = useState(1);
+  const [strokeCount, setStrokeCount] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -52,13 +53,13 @@ export default function HanziStrokeAnimation({ character, onQuizComplete }: { ch
               const strokeData = data as { strokes?: unknown[] };
               setStrokeCount(Array.isArray(strokeData.strokes) ? strokeData.strokes.length : 0);
               onComplete(data);
+              setLoading(false);
             })
             .catch((reason: Error) => { setError(reason.message || "Không tải được dữ liệu nét."); setLoading(false); onError(reason); });
         },
       });
       writerRef.current = writer;
       writer.animateCharacter();
-      setLoading(false);
     }).catch(() => {
       if (!cancelled) {
         setError("Không tải được bộ hoạt ảnh. Hãy kiểm tra kết nối rồi thử lại.");
