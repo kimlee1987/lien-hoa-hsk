@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import Sidebar from "@/components/Sidebar";\nimport HanziStrokeAnimation from "@/components/HanziStrokeAnimation";\nimport { createClient } from "@/lib/supabase/client";
+import Sidebar from "@/components/Sidebar";
+import HanziStrokeAnimation from "@/components/HanziStrokeAnimation";\nimport { createClient } from "@/lib/supabase/client";
 
 type Character = { char:string; pinyin:string; meaning:string; strokes:number; radical:string; structure:string; parts:string[]; strokeNotes:string[]; mnemonic:string; vocabularyId?:string; hskLevel?:number; sourceWord?:string };\ntype WritingSession = { id:string; character:string; practice_mode:string; mistakes:number; created_at:string };
 const chars:Character[]=[
