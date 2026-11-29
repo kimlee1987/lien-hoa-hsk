@@ -1,0 +1,15 @@
+drop policy if exists "radicals manage editors" on public.hanzi_radicals;
+drop policy if exists "catalog manage editors" on public.hanzi_character_catalog;
+drop policy if exists "character map manage editors" on public.hanzi_vocabulary_character_map;
+create policy "radicals insert editors" on public.hanzi_radicals for insert to authenticated with check (exists (select 1 from public.user_roles ur where ur.user_id = (select auth.uid()) and ur.role in ('admin','editor')));
+create policy "radicals update editors" on public.hanzi_radicals for update to authenticated using (exists (select 1 from public.user_roles ur where ur.user_id = (select auth.uid()) and ur.role in ('admin','editor'))) with check (exists (select 1 from public.user_roles ur where ur.user_id = (select auth.uid()) and ur.role in ('admin','editor')));
+create policy "radicals delete editors" on public.hanzi_radicals for delete to authenticated using (exists (select 1 from public.user_roles ur where ur.user_id = (select auth.uid()) and ur.role in ('admin','editor')));
+create policy "catalog insert editors" on public.hanzi_character_catalog for insert to authenticated with check (exists (select 1 from public.user_roles ur where ur.user_id = (select auth.uid()) and ur.role in ('admin','editor')));
+create policy "catalog update editors" on public.hanzi_character_catalog for update to authenticated using (exists (select 1 from public.user_roles ur where ur.user_id = (select auth.uid()) and ur.role in ('admin','editor'))) with check (exists (select 1 from public.user_roles ur where ur.user_id = (select auth.uid()) and ur.role in ('admin','editor')));
+create policy "catalog delete editors" on public.hanzi_character_catalog for delete to authenticated using (exists (select 1 from public.user_roles ur where ur.user_id = (select auth.uid()) and ur.role in ('admin','editor')));
+create policy "character map insert editors" on public.hanzi_vocabulary_character_map for insert to authenticated with check (exists (select 1 from public.user_roles ur where ur.user_id = (select auth.uid()) and ur.role in ('admin','editor')));
+create policy "character map update editors" on public.hanzi_vocabulary_character_map for update to authenticated using (exists (select 1 from public.user_roles ur where ur.user_id = (select auth.uid()) and ur.role in ('admin','editor'))) with check (exists (select 1 from public.user_roles ur where ur.user_id = (select auth.uid()) and ur.role in ('admin','editor')));
+create policy "character map delete editors" on public.hanzi_vocabulary_character_map for delete to authenticated using (exists (select 1 from public.user_roles ur where ur.user_id = (select auth.uid()) and ur.role in ('admin','editor')));
+create index if not exists hanzi_catalog_radical_idx on public.hanzi_character_catalog(radical);
+create index if not exists hanzi_vocab_map_character_idx on public.hanzi_vocabulary_character_map(character);
+create index if not exists hanzi_sessions_vocabulary_id_idx on public.hanzi_writing_sessions(vocabulary_id);
