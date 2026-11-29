@@ -41,6 +41,27 @@ export default function Vocabulary() {
   const [dataNotice, setDataNotice] = useState("");
 
   useEffect(() => {
+    let active = true;
+    async function loadPublishedVocabulary() {
+      try {
+        const supabase = createClient();
+        const { data, error } = await supabase.from("vocabulary").select("hanzi,pinyin,meaning_vi,example_zh,example_vi,hsk_level").eq("is_published", true).order("hsk_level").order("hanzi").limit(3000);
+        if (error) throw error;
+        if (active && data && data.length) {
+          setWords(data.map((row) => ({ hanzi: row.hanzi, pinyin: row.pinyin, meaning: row.meaning_vi, example: row.example_zh || "", translation: row.example_vi || "" })));
+          setDataNotice("Đang hiển thị dữ liệu từ Supabase.");
+        } else if (active) setDataNotice("Chưa có từ vựng xuất bản trong Supabase; đang dùng bộ mẫu.");
+      } catch {
+        if (active) setDataNotice("Không tải được dữ liệu Supabase; đang dùng bộ mẫu.");
+      } finally {
+        if (active) setDbLoaded(true);
+      }
+    }
+    loadPublishedVocabulary();
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
       if (stored) {
