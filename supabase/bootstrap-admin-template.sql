@@ -1,0 +1,4 @@
+-- Use only after verifying the target account UUID from Supabase Auth.
+-- Replace placeholder UUID. Never run with an unverified identity.
+-- INSERT INTO public.user_roles (user_id, role)
+-- VALUES ('REPLACE-WITH-VERIFIED-AUTH-USER-UUID', 'admin');
