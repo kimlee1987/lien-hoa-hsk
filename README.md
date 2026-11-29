@@ -50,3 +50,11 @@ Content remains a learning prototype. Sample content is not a fully reviewed cur
 
 ## Supabase project reference
 `kpqvmfmcbhqdkhukknfk` (public project ref only; no secrets).
+
+## Hanzi writing module
+- Writing practice: freehand, copy, memory modes, stroke-order animation and stroke-order quiz.
+- Character/radical catalog tables: `hanzi_character_catalog`, `hanzi_radicals`, and vocabulary-character mapping.
+- Learner sessions: `hanzi_writing_sessions` with per-user RLS; local progress remains available without sign-in.
+- Stroke animation uses Hanzi Writer 3.7.3 (MIT) and stroke data from hanzi-writer-data 2.0.1 derived from Make Me a Hanzi / Arphic sources (Arphic Public License). License copies and provenance notes are in `licenses/` and `docs/hanzi-writing-data-sources.md`.
+- The current radical seed is 12 common radicals and 6 example characters; it is not the complete 214-radical database. Catalog examples are unreviewed.
+- Runtime stroke JSON is fetched character-by-character from jsDelivr; no ink or learner account data is sent to the data CDN.
