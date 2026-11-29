@@ -48,7 +48,11 @@ export default function HanziStrokeAnimation({ character, onQuizComplete }: { ch
               if (!response.ok) throw new Error("Chưa có dữ liệu thứ tự nét cho chữ này.");
               return response.json();
             })
-            .then(onComplete)
+            .then((data: unknown) => {
+              const strokeData = data as { strokes?: unknown[] };
+              setStrokeCount(Array.isArray(strokeData.strokes) ? strokeData.strokes.length : 0);
+              onComplete(data);
+            })
             .catch(onError);
         },
       });
