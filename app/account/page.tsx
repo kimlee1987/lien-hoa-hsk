@@ -1,4 +1,38 @@
 "use client";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-export default function Account(){const [email,setEmail]=useState("");const [status,setStatus]=useState("");async function signIn(){try{const supabase=createClient();const {error}=await supabase.auth.signInWithOtp({email,options:{emailRedirectTo:typeof window!=="undefined"?window.location.origin:""}});if(error)throw error;setStatus("Đã gửi email đăng nhập nếu email hợp lệ.");}catch(e){setStatus(e instanceof Error?e.message:"Không gửi được đăng nhập.");}}return <main className="min-h-screen flex items-center justify-center p-6"><section className="max-w-md w-full bg-white border rounded-2xl p-6"><h1 className="text-2xl font-bold">Đăng nhập Liên Hoa HSK</h1><p className="text-slate-500 my-3">Đăng nhập bằng email link (magic link).</p><input className="border rounded-lg p-3 w-full" type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="Email của bạn"/><button onClick={signIn} className="mt-3 bg-blue-700 text-white rounded-lg p-3 w-full">Gửi liên kết đăng nhập</button>{status&&<p className="mt-3 text-sm">{status}</p>}</section></main>}
+export default function Account() {
+  const [email, setEmail] = useState("");
+  const [status, setStatus] = useState("");
+  const [sending, setSending] = useState(false);
+  async function signIn() {
+    if (!email.trim()) { setStatus("Vui lòng nhập email."); return; }
+    setSending(true);
+    setStatus("");
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.auth.signInWithOtp({
+        email: email.trim(),
+        options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
+      });
+      if (error) throw error;
+      setStatus("Đã gửi liên kết đăng nhập. Hãy kiểm tra hộp thư và thư rác.");
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : "Không gửi được liên kết đăng nhập.");
+    } finally {
+      setSending(false);
+    }
+  }
+  return <main className="min-h-screen flex items-center justify-center p-6">
+    <section className="max-w-md w-full bg-white border rounded-2xl p-6 shadow-sm">
+      <p className="text-blue-700 font-semibold">LIÊN HOA HSK</p>
+      <h1 className="text-2xl font-bold mt-2">Đăng nhập / Tạo tài khoản</h1>
+      <p className="text-slate-500 my-3">Dùng email để nhận liên kết đăng nhập an toàn, không cần mật khẩu.</p>
+      <label htmlFor="email" className="block text-sm font-medium mb-1">Email</label>
+      <input id="email" className="border rounded-lg p-3 w-full" type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="Email của bạn" />
+      <button disabled={sending} onClick={signIn} className="mt-3 bg-blue-700 disabled:opacity-60 text-white rounded-lg p-3 w-full">{sending ? "Đang gửi…" : "Gửi liên kết đăng nhập"}</button>
+      {status && <p role="status" className="mt-3 text-sm">{status}</p>}
+      <a href="/" className="block text-center text-sm text-blue-700 mt-5">← Quay lại trang chủ</a>
+    </section>
+  </main>;
+}
