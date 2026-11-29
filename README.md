@@ -18,17 +18,32 @@ A Next.js + TypeScript + Tailwind platform starter for Chinese language learning
 Never commit `.env.local`, service-role keys, passwords, access tokens, or private API keys.
 Use the anon/publishable key in client code only. Protect privileged operations server-side.
 
-## Product modules (roadmap)
-- Student dashboard and HSK 1–9 curriculum
-- Lesson, vocabulary, grammar, listening, speaking, reading and writing
-- Spaced repetition and progress tracking
-- Mock exams
-- AI Tutor (server-side, with usage limits)
-- CMS with admin/editor roles
-- PWA first; native mobile via Expo/React Native later
+## Current implemented modules
+- Dashboard with navigation to learning areas
+- Email magic-link sign-in UI and PKCE auth callback
+- HSK level overview (curriculum placeholder)
+- Searchable beginner vocabulary cards (sample data)
+- Beginner grammar cards (sample content, review required)
+- Local-device progress checklist
+- Placeholder pages for four skills, mock exams, AI tutor, CMS admin
+
+## Roadmap
+- Build real curriculum HSK 1–9 and lesson sequencing
+- Populate reviewed lessons, vocabulary, grammar and exercises
+- Listening, speaking, reading and writing practice
+- Sync learner progress with Supabase and add spaced repetition
+- Mock exam flow, scoring and analysis
+- Secure CMS with admin/editor roles and RLS
+- AI Tutor server-side with usage limits
+- PWA; native mobile via Expo/React Native later
+
+## Validation status
+- GitHub commit checks are inspected when available
+- Vercel production status was reported as failure on the latest observed deployment; deployment logs are not accessible through the current connector, so the cause is not confirmed
+- Build and lint have not been run locally in this environment
 
 ## Project status
-Repository initialized. Application source is being added in stages. Supabase project and database schema have been connected/inspected; curriculum framework is draft and not yet published. See project updates in commits.
+Content remains a learning prototype. Sample content is not a fully reviewed curriculum and is not yet published as authoritative teaching material.
 
 ## Supabase project reference
 `kpqvmfmcbhqdkhukknfk` (public project ref only; no secrets).
