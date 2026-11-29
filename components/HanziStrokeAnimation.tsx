@@ -11,7 +11,7 @@ type WriterInstance = {
 };
 type WriterFactory = { create: (element: HTMLElement, character: string, options: Record<string, unknown>) => WriterInstance };
 
-export default function HanziStrokeAnimation({ character }: { character: string }) {
+export default function HanziStrokeAnimation({ character, onQuizComplete }: { character: string; onQuizComplete?: (mistakes: number) => void }) {
   const targetRef = useRef<HTMLDivElement>(null);
   const writerRef = useRef<WriterInstance | null>(null);
   const [loading, setLoading] = useState(true);
@@ -31,7 +31,7 @@ export default function HanziStrokeAnimation({ character }: { character: string 
     import("hanzi-writer").then((module) => {
       if (cancelled || !targetRef.current) return;
       const factory = module.default as unknown as WriterFactory;
-      const writer = factory.create(targetRef.current, character, {
+      const writer = factory.create(element, character, {
         width: 240,
         height: 240,
         padding: 14,
@@ -84,7 +84,7 @@ export default function HanziStrokeAnimation({ character }: { character: string 
         <button type="button" disabled={loading || !!error} onClick={() => writerRef.current?.animateCharacter()} className="px-3 py-2 rounded-lg bg-blue-700 text-white text-sm disabled:opacity-50">Phát lại tất cả nét</button>
         <button type="button" disabled={loading || !!error} onClick={() => writerRef.current?.animateStroke(strokeNumber - 1)} className="px-3 py-2 rounded-lg border text-sm disabled:opacity-50">Phát nét {strokeNumber}</button>
         <button type="button" disabled={loading || !!error} onClick={() => setStrokeNumber((n) => n >= 20 ? 1 : n + 1)} className="px-3 py-2 rounded-lg border text-sm disabled:opacity-50">Chọn nét kế</button>
-        <button type="button" disabled={loading || !!error} onClick={() => { setQuizResult(""); writerRef.current?.quiz({ onComplete: (result) => setQuizResult(`Hoàn thành! Số lỗi ghi nhận: ${result.totalMistakes}`) }); }} className="px-3 py-2 rounded-lg bg-emerald-700 text-white text-sm disabled:opacity-50">Luyện theo thứ tự nét</button>
+        <button type="button" disabled={loading || !!error} onClick={() => { setQuizResult(""); writerRef.current?.quiz({ onComplete: (result) => { setQuizResult(`Hoàn thành! Số lỗi ghi nhận: ${result.totalMistakes}`); onQuizComplete?.(result.totalMistakes); } }); }} className="px-3 py-2 rounded-lg bg-emerald-700 text-white text-sm disabled:opacity-50">Luyện theo thứ tự nét</button>
       </div>
       {quizResult && <p role="status" className="mt-2 text-sm text-emerald-700">{quizResult}</p>}
       <p className="mt-3 text-xs text-slate-500">Dữ liệu nét tải từ CDN bên thứ ba khi cần. Chữ được gửi trong URL yêu cầu dữ liệu để CDN phục vụ đúng file; không gửi tài khoản hay tiến độ luyện.</p>
