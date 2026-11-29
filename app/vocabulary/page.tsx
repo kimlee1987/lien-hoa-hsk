@@ -1,6 +1,8 @@
 "use client";
-import { useMemo, useState } from "react";
+
+import { useMemo, useState, useEffect } from "react";
 import Sidebar from "@/components/Sidebar";
+
 const words = [
  {hanzi:"你好",pinyin:"nǐ hǎo",meaning:"xin chào",example:"你好！",translation:"Xin chào!"},
  {hanzi:"我",pinyin:"wǒ",meaning:"tôi, mình",example:"我是学生。",translation:"Tôi là học sinh."},
@@ -23,14 +25,127 @@ const words = [
  {hanzi:"请",pinyin:"qǐng",meaning:"mời, xin vui lòng",example:"请坐。",translation:"Mời ngồi."},
  {hanzi:"书",pinyin:"shū",meaning:"sách",example:"这是书。",translation:"Đây là sách."},
 ];
-export default function Vocabulary(){
- const [query,setQuery]=useState("");
- const filtered=useMemo(()=>words.filter(w=>[w.hanzi,w.pinyin,w.meaning,w.example,w.translation].join(" ").toLowerCase().includes(query.trim().toLowerCase())),[query]);
- return <div className="md:flex min-h-screen"><Sidebar/><main className="p-5 md:p-8 flex-1 max-w-6xl">
- <header className="mb-6"><p className="text-blue-700 font-semibold">HỌC TỪ VỰNG</p><h1 className="text-3xl font-bold mt-1">Kho từ vựng</h1><p className="text-slate-500 mt-2">Tra chữ Hán, pinyin, nghĩa tiếng Việt và ví dụ. Bộ từ dưới đây là nội dung mẫu khởi đầu, sẽ được mở rộng theo giáo trình.</p></header>
- <input className="border rounded-xl p-3 w-full sm:max-w-xl mb-5" placeholder="Tìm chữ Hán, pinyin hoặc nghĩa…" value={query} onChange={e=>setQuery(e.target.value)}/>
- <div className="text-sm text-slate-500 mb-3">Hiển thị {filtered.length}/{words.length} từ mẫu HSK 1</div>
- <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-3">{filtered.map(w=><article key={w.hanzi+w.pinyin} className="bg-white border rounded-2xl p-5 shadow-sm"><div className="flex justify-between gap-2"><h2 className="text-3xl font-bold text-blue-700">{w.hanzi}</h2><span className="text-sm text-slate-500">{w.pinyin}</span></div><p className="font-medium mt-2">{w.meaning}</p><div className="border-t mt-4 pt-3"><p className="text-lg">{w.example}</p><p className="text-slate-500 text-sm">{w.translation}</p></div></article>)}</div>
- {filtered.length===0&&<div className="border rounded-xl p-8 text-center text-slate-500">Không tìm thấy từ phù hợp.</div>}
- </main></div>;
+
+const STORAGE_KEY = "lienhoa-hsk-vocabulary-known-v1";
+
+export default function Vocabulary() {
+  const [query, setQuery] = useState("");
+  const [studyMode, setStudyMode] = useState(false);
+  const [revealed, setRevealed] = useState(false);
+  const [cardIndex, setCardIndex] = useState(0);
+  const [known, setKnown] = useState<string[]>([]);
+
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (stored) {
+        const parsed: unknown = JSON.parse(stored);
+        if (Array.isArray(parsed) && parsed.every((item) => typeof item === "string")) {
+          setKnown(parsed);
+        }
+      }
+    } catch {
+      // Ignore unavailable or malformed local storage.
+    }
+  }, []);
+
+  const filtered = useMemo(
+    () => words.filter((word) =>
+      [word.hanzi, word.pinyin, word.meaning, word.example, word.translation]
+        .join(" ")
+        .toLowerCase()
+        .includes(query.trim().toLowerCase()),
+    ),
+    [query],
+  );
+
+  function toggleKnown(hanzi: string) {
+    const next = known.includes(hanzi) ? known.filter((item) => item !== hanzi) : [...known, hanzi];
+    setKnown(next);
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // Keep state for this session if storage is unavailable.
+    }
+  }
+
+  function nextCard() {
+    setRevealed(false);
+    setCardIndex((current) => (current + 1) % words.length);
+  }
+
+  const current = words[cardIndex];
+
+  return (
+    <div className="md:flex min-h-screen">
+      <Sidebar />
+      <main className="p-5 md:p-8 flex-1 max-w-6xl">
+        <header className="mb-6">
+          <p className="text-blue-700 font-semibold">HỌC TỪ VỰNG</p>
+          <h1 className="text-3xl font-bold mt-1">Kho từ vựng</h1>
+          <p className="text-slate-500 mt-2">Tra chữ Hán, pinyin, nghĩa tiếng Việt và ví dụ. Nội dung hiện là bộ từ mẫu khởi đầu.</p>
+        </header>
+
+        <section className="border bg-white rounded-2xl p-4 mb-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="font-semibold">Ôn tập flashcard</h2>
+              <p className="text-sm text-slate-500">Đã đánh dấu nhớ {known.length}/{words.length} từ trên thiết bị này.</p>
+            </div>
+            <button onClick={() => { setStudyMode((value) => !value); setRevealed(false); }} className="rounded-xl bg-blue-700 text-white px-4 py-2 font-medium">
+              {studyMode ? "Thoát ôn tập" : "Bắt đầu ôn tập"}
+            </button>
+          </div>
+          <div className="h-2 bg-slate-100 rounded-full overflow-hidden mt-3">
+            <div className="h-full bg-blue-600" style={{ width: `${Math.round(known.length / words.length * 100)}%` }} />
+          </div>
+        </section>
+
+        {studyMode ? (
+          <section className="max-w-xl mx-auto border rounded-2xl bg-white shadow-sm p-6 text-center">
+            <p className="text-sm text-slate-500">Thẻ {cardIndex + 1}/{words.length}</p>
+            <div className="min-h-56 flex flex-col justify-center">
+              <h2 className="text-5xl font-bold text-blue-700">{current.hanzi}</h2>
+              <p className="text-lg text-slate-500 mt-2">{current.pinyin}</p>
+              {revealed && (
+                <div className="mt-5 border-t pt-4">
+                  <p className="text-xl font-semibold">{current.meaning}</p>
+                  <p className="text-lg mt-3">{current.example}</p>
+                  <p className="text-sm text-slate-500">{current.translation}</p>
+                </div>
+              )}
+            </div>
+            {!revealed ? (
+              <button onClick={() => setRevealed(true)} className="w-full rounded-xl border px-4 py-3 font-medium">Hiện nghĩa và ví dụ</button>
+            ) : (
+              <div className="grid sm:grid-cols-2 gap-2">
+                <button onClick={() => toggleKnown(current.hanzi)} className="rounded-xl bg-emerald-600 text-white px-4 py-3 font-medium">
+                  {known.includes(current.hanzi) ? "Bỏ đánh dấu đã nhớ" : "Đã nhớ từ này"}
+                </button>
+                <button onClick={nextCard} className="rounded-xl bg-blue-700 text-white px-4 py-3 font-medium">Từ tiếp theo</button>
+              </div>
+            )}
+          </section>
+        ) : (
+          <>
+            <input className="border rounded-xl p-3 w-full sm:max-w-xl mb-5" placeholder="Tìm chữ Hán, pinyin hoặc nghĩa…" value={query} onChange={(event) => setQuery(event.target.value)} />
+            <div className="text-sm text-slate-500 mb-3">Hiển thị {filtered.length}/{words.length} từ mẫu HSK 1</div>
+            <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-3">
+              {filtered.map((word) => (
+                <article key={word.hanzi + word.pinyin} className="bg-white border rounded-2xl p-5 shadow-sm">
+                  <div className="flex justify-between gap-2"><h2 className="text-3xl font-bold text-blue-700">{word.hanzi}</h2><span className="text-sm text-slate-500">{word.pinyin}</span></div>
+                  <p className="font-medium mt-2">{word.meaning}</p>
+                  <div className="border-t mt-4 pt-3"><p className="text-lg">{word.example}</p><p className="text-slate-500 text-sm">{word.translation}</p></div>
+                  <button onClick={() => toggleKnown(word.hanzi)} className={`mt-4 rounded-lg px-3 py-2 text-sm font-medium ${known.includes(word.hanzi) ? "bg-emerald-100 text-emerald-800" : "border text-slate-700"}`}>
+                    {known.includes(word.hanzi) ? "✓ Đã nhớ" : "Đánh dấu đã nhớ"}
+                  </button>
+                </article>
+              ))}
+            </div>
+            {filtered.length === 0 && <div className="border rounded-xl p-8 text-center text-slate-500">Không tìm thấy từ phù hợp.</div>}
+          </>
+        )}
+      </main>
+    </div>
+  );
 }
