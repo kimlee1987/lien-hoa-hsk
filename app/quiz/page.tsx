@@ -61,9 +61,10 @@ export default function VocabularyQuiz() {
     if(selected!==null || finished) return;
     setAnswers(prev=>prev.map((a,i)=>i===index?option:a));
   }
-  function next() {
-    if(index===quiz.length-1) setFinished(true);
-    else setIndex(i=>i+1);
+  async function next() {
+    if(index!==quiz.length-1){setIndex(i=>i+1);return;}
+    setFinished(true);setSaving(true);setSaveStatus("");
+    try{const sb=createClient();const {data:{user}}=await sb.auth.getUser();if(!user){setSaveStatus("Đã chấm điểm trên thiết bị; đăng nhập để lưu kết quả.");return;}const {error}=await sb.from("exam_attempts").insert({user_id:user.id,hsk_level:hskLevel,exam_type:"vocabulary_quiz",score:Math.round(score/quiz.length*100),total_questions:quiz.length,correct_answers:score,answers:quiz.map((q,i)=>({question:q[0],pinyin:q[1],expected:q[2],selected:answers[i],correct:answers[i]===q[2]})),started_at:quizStartedAt||new Date().toISOString(),finished_at:new Date().toISOString()});if(error)throw error;setSaveStatus("Đã lưu kết quả quiz vào Supabase.");}catch(e){setSaveStatus("Không lưu kết quả: "+(e instanceof Error?e.message:"lỗi"));}finally{setSaving(false)}
   }
   function restart() {
     setIndex(0); setAnswers(Array(quiz.length).fill(null)); setFinished(false); setStarted(true);
