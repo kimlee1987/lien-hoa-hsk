@@ -1,2 +1,2 @@
-import Sidebar from "@/components/Sidebar";
-export default function Levels(){return <div className="md:flex min-h-screen"><Sidebar/><main className="p-8 flex-1"><h1 className="text-3xl font-bold">Lộ trình HSK 1–9</h1><p className="mt-2 text-slate-500">Khung cấp độ học. Nội dung hiện ở trạng thái phát triển.</p><div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-8">{Array.from({length:9},(_,i)=>i+1).map(level=><div key={level} className="rounded-xl border bg-white p-5"><h2 className="text-xl font-bold text-blue-700">HSK {level}</h2><p className="text-sm text-slate-500 mt-2">Curriculum draft</p></div>)}</div></main></div>}
+import { redirect } from "next/navigation";
+export default function Levels(){redirect("/roadmap");}
