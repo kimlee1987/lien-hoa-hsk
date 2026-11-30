@@ -19,7 +19,11 @@ const demoQuiz: QuizQuestion[] = [
 ];
 export default function VocabularyQuiz() {
   const [quiz,setQuiz] = useState<QuizQuestion[]>(demoQuiz);
-  const [dataNotice,setDataNotice] = useState("");\n  const [hskLevel,setHskLevel]=useState(1);\n  const [saveStatus,setSaveStatus]=useState("");\n  const [quizStartedAt,setQuizStartedAt]=useState("");\n  const [saving,setSaving]=useState(false);
+  const [dataNotice,setDataNotice] = useState("");
+  const [hskLevel,setHskLevel]=useState(1);
+  const [saveStatus,setSaveStatus]=useState("");
+  const [quizStartedAt,setQuizStartedAt]=useState("");
+  const [saving,setSaving]=useState(false);
   const [started,setStarted] = useState(false);
   const [index,setIndex] = useState(0);
   const [answers,setAnswers] = useState<(string|null)[]>(Array(quiz.length).fill(null));
