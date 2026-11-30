@@ -1,0 +1,5 @@
+"use client";
+import Link from "next/link";
+import {LayoutDashboard,Layers3,ShieldCheck,FileText} from "lucide-react";
+const links=[{href:"/admin",label:"CMS Overview",icon:LayoutDashboard},{href:"/admin/courses",label:"Khóa học & bài học",icon:Layers3},{href:"/admin/content",label:"Từ vựng & ngữ pháp",icon:FileText},{href:"/admin/setup",label:"Thiết lập quyền",icon:ShieldCheck}];
+export default function AdminCMSSidebar(){return <aside className="w-full md:w-64 md:shrink-0 bg-slate-950 text-white p-4 md:p-5 md:min-h-screen"><Link href="/admin" className="block mb-6"><p className="font-bold text-lg">LIÊN HOA HSK</p><p className="text-xs text-slate-400 mt-1">Content Admin · CMS</p></Link><nav className="space-y-1">{links.map(({href,label,icon:Icon})=><Link key={href} href={href} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-300 hover:text-white hover:bg-slate-800"><Icon size={17}/>{label}</Link>)}</nav><Link href="/" className="mt-6 block border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-slate-300 hover:bg-slate-800">← Learner Portal</Link></aside>}
