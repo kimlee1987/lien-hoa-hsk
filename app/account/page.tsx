@@ -1,5 +1,6 @@
 "use client";
-import {useEffect,useState} from "react";\nimport type {FormEvent} from "react";
+import {useEffect,useState} from "react";
+import type {FormEvent} from "react";
 import Sidebar from "@/components/Sidebar";
 import {createClient} from "@/lib/supabase/client";
 type Mode="login"|"register";
