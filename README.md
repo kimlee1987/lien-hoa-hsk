@@ -60,3 +60,8 @@ Content remains a learning prototype. Sample content is not a fully reviewed cur
 - Runtime stroke JSON is fetched character-by-character from jsDelivr; no ink or learner account data is sent to the data CDN.
 
 - At the time of this implementation, Supabase has **0 published vocabulary rows**, so the vocabulary connection is wired but will display the six sample catalog characters until the HSK vocabulary import is completed.
+
+## Four-skills hub update (2026-11-30)
+- The /skills page now presents Listening, Speaking, Reading, and Writing as responsive cards with explicit development status and links to existing vocabulary, grammar, and writing tools.
+- Writing links to the existing writing prototype. Listening, speaking, and reading cards are navigational starters, not completed exercises; speech scoring and reviewed skill content are not implemented.
+- No curriculum publication or database/schema changes were made.
