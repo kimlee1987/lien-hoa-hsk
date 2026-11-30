@@ -3,7 +3,7 @@ import Link from "next/link";
 import { BookOpen, LayoutDashboard, Layers3, Languages, ClipboardCheck, Bot, Shield, LogIn, GraduationCap, BrainCircuit, Pencil, Headphones, Mic2, BookText, ChartNoAxesCombined, RotateCcw, UserRound } from "lucide-react";
 const groups=[
  {label:"Tổng quan",items:[{href:"/",label:"Dashboard",icon:LayoutDashboard}]},
- {label:"Học tập",items:[{href:"/levels",label:"Lộ trình HSK 1–9",icon:Layers3},{href:"/vocabulary",label:"Từ vựng",icon:Languages},{href:"/grammar",label:"Ngữ pháp",icon:GraduationCap},{href:"/writing",label:"Luyện viết chữ Hán",icon:Pencil}]},
+ {label:"Học tập",items:[{href:"/roadmap",label:"Lộ trình HSK 1–9",icon:Layers3},{href:"/vocabulary",label:"Từ vựng",icon:Languages},{href:"/grammar",label:"Ngữ pháp",icon:GraduationCap},{href:"/writing",label:"Luyện viết chữ Hán",icon:Pencil}]},
  {label:"Kỹ năng",items:[{href:"/skills",label:"Trung tâm 4 kỹ năng",icon:BookOpen},{href:"/listening",label:"Luyện nghe",icon:Headphones},{href:"/speaking",label:"Luyện nói",icon:Mic2},{href:"/reading",label:"Luyện đọc",icon:BookText}]},
  {label:"Luyện tập",items:[{href:"/quiz",label:"Trắc nghiệm",icon:BrainCircuit},{href:"/mock-exams",label:"Thi thử",icon:ClipboardCheck},{href:"/smart-review",label:"Ôn tập thông minh",icon:RotateCcw},{href:"/progress",label:"Tiến độ",icon:ChartNoAxesCombined},{href:"/ai-tutor",label:"AI Tutor",icon:Bot}]},
  {label:"Tài khoản",items:[{href:"/account",label:"Đăng nhập / Đăng ký",icon:UserRound},{href:"/admin",label:"Quản trị CMS",icon:Shield}]}
