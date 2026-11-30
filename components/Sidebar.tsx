@@ -1,21 +1,16 @@
 "use client";
 import Link from "next/link";
-import { BookOpen, LayoutDashboard, Layers3, Languages, ClipboardCheck, Bot, Shield, LogIn, GraduationCap, BrainCircuit, Pencil } from "lucide-react";
-const nav = [
-  {href:"/",label:"Tổng quan",icon:LayoutDashboard},
-  {href:"/levels",label:"Lộ trình HSK 1–9",icon:Layers3},
-  {href:"/vocabulary",label:"Từ vựng",icon:Languages},
-  {href:"/grammar",label:"Ngữ pháp",icon:GraduationCap},
-  {href:"/quiz",label:"Trắc nghiệm từ vựng",icon:BrainCircuit},
-  {href:"/writing",label:"Luyện viết chữ Hán",icon:Pencil},
-  {href:"/skills",label:"4 kỹ năng",icon:BookOpen},
-  {href:"/mock-exams",label:"Thi thử",icon:ClipboardCheck},
-  {href:"/ai-tutor",label:"AI Tutor",icon:Bot},
-  {href:"/admin",label:"Quản trị CMS",icon:Shield},
+import { BookOpen, LayoutDashboard, Layers3, Languages, ClipboardCheck, Bot, Shield, LogIn, GraduationCap, BrainCircuit, Pencil, Headphones, Mic2, BookText, ChartNoAxesCombined, RotateCcw, UserRound } from "lucide-react";
+const groups=[
+ {label:"Tổng quan",items:[{href:"/",label:"Dashboard",icon:LayoutDashboard}]},
+ {label:"Học tập",items:[{href:"/levels",label:"Lộ trình HSK 1–9",icon:Layers3},{href:"/vocabulary",label:"Từ vựng",icon:Languages},{href:"/grammar",label:"Ngữ pháp",icon:GraduationCap},{href:"/writing",label:"Luyện viết chữ Hán",icon:Pencil}]},
+ {label:"Kỹ năng",items:[{href:"/skills",label:"Trung tâm 4 kỹ năng",icon:BookOpen},{href:"/listening",label:"Luyện nghe",icon:Headphones},{href:"/speaking",label:"Luyện nói",icon:Mic2},{href:"/reading",label:"Luyện đọc",icon:BookText}]},
+ {label:"Luyện tập",items:[{href:"/quiz",label:"Trắc nghiệm",icon:BrainCircuit},{href:"/mock-exams",label:"Thi thử",icon:ClipboardCheck},{href:"/smart-review",label:"Ôn tập thông minh",icon:RotateCcw},{href:"/progress",label:"Tiến độ",icon:ChartNoAxesCombined},{href:"/ai-tutor",label:"AI Tutor",icon:Bot}]},
+ {label:"Tài khoản",items:[{href:"/account",label:"Đăng nhập / Đăng ký",icon:UserRound},{href:"/admin",label:"Quản trị CMS",icon:Shield}]}
 ];
 export default function Sidebar(){
- return <aside className="w-full md:w-64 bg-white border-r border-slate-200 p-5 md:min-h-screen">
-  <div className="font-bold text-xl text-blue-800 mb-1">LIÊN HOA HSK</div><div className="text-xs text-slate-500 mb-6">Chinese learning · HSK 1–9</div>
-  <nav className="space-y-1">{nav.map(({href,label,icon:Icon})=><Link key={href} href={href} className="flex gap-3 items-center rounded-xl px-3 py-2.5 text-slate-600 hover:bg-blue-50 hover:text-blue-700"><Icon size={18}/>{label}</Link>)}<Link href="/account" className="flex gap-3 items-center rounded-xl px-3 py-2.5 mt-3 border border-blue-100 text-blue-700 hover:bg-blue-50"><LogIn size={18}/>Đăng nhập / Đăng ký</Link></nav>
+ return <aside className="w-full md:w-64 md:shrink-0 bg-white border-b md:border-b-0 md:border-r border-slate-200 p-4 md:p-5 md:min-h-screen">
+  <Link href="/" className="block mb-5"><div className="font-bold text-xl text-emerald-800">LIÊN HOA HSK</div><div className="text-xs text-slate-500 mt-1">Smart Chinese Learning · 1–9</div></Link>
+  <nav className="space-y-4">{groups.map(group=><section key={group.label}><p className="px-2 text-[11px] uppercase tracking-wider font-semibold text-slate-400 mb-1.5">{group.label}</p><div className="grid grid-cols-2 md:grid-cols-1 gap-1">{group.items.map(({href,label,icon:Icon})=><Link key={href} href={href} className="flex gap-2.5 items-center rounded-xl px-3 py-2 text-sm text-slate-600 hover:bg-emerald-50 hover:text-emerald-800 transition-colors"><Icon size={17}/><span>{label}</span></Link>)}</div></section>)}</nav>
  </aside>;
 }
