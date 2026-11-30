@@ -67,7 +67,7 @@ export default function VocabularyQuiz() {
     try{const sb=createClient();const {data:{user}}=await sb.auth.getUser();if(!user){setSaveStatus("Đã chấm điểm trên thiết bị; đăng nhập để lưu kết quả.");return;}const {error}=await sb.from("exam_attempts").insert({user_id:user.id,hsk_level:hskLevel,exam_type:"vocabulary_quiz",score:Math.round(score/quiz.length*100),total_questions:quiz.length,correct_answers:score,answers:quiz.map((q,i)=>({question:q[0],pinyin:q[1],expected:q[2],selected:answers[i],correct:answers[i]===q[2]})),started_at:quizStartedAt||new Date().toISOString(),finished_at:new Date().toISOString()});if(error)throw error;setSaveStatus("Đã lưu kết quả quiz vào Supabase.");}catch(e){setSaveStatus("Không lưu kết quả: "+(e instanceof Error?e.message:"lỗi"));}finally{setSaving(false)}
   }
   function restart() {
-    setIndex(0); setAnswers(Array(quiz.length).fill(null)); setFinished(false); setStarted(true);
+    setIndex(0); setAnswers(Array(quiz.length).fill(null)); setFinished(false); setStarted(true); setQuizStartedAt(new Date().toISOString()); setSaveStatus("");
   }
   return <div className="md:flex min-h-screen"><Sidebar/><main className="flex-1 p-5 md:p-8 max-w-4xl">
     <header className="mb-6"><p className="text-blue-700 font-semibold">KIỂM TRA NHANH</p><h1 className="text-3xl font-bold mt-1">Trắc nghiệm từ vựng HSK 1–9</h1><p className="text-slate-500 mt-2">Câu hỏi chọn nghĩa tiếng Việt từ dữ liệu từ vựng HSK đã xuất bản; có bộ mẫu khi dữ liệu chưa sẵn sàng.</p></header>
