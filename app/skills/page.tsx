@@ -2,9 +2,9 @@ import Link from "next/link";
 import Sidebar from "@/components/Sidebar";
 
 const skills = [
-  { title: "Nghe", subtitle: "Listening", description: "Làm quen nghe từ, câu ngắn và hội thoại theo cấp độ. Bộ bài nghe có âm thanh và bài kiểm tra đang được phát triển.", status: "Đang phát triển", href: "/vocabulary", action: "Ôn từ vựng nền tảng", icon: "耳" },
-  { title: "Nói", subtitle: "Speaking", description: "Luyện phản xạ giao tiếp, mẫu câu và hội thoại có hướng dẫn. Chưa có chấm phát âm tự động.", status: "Đang phát triển", href: "/grammar", action: "Xem mẫu câu", icon: "口" },
-  { title: "Đọc", subtitle: "Reading", description: "Đọc từ và cấu trúc ngắn, tiến tới đoạn văn theo cấp độ. Kho bài đọc chuẩn hóa chưa được đưa vào.", status: "Đang phát triển", href: "/vocabulary", action: "Tra cứu từ", icon: "读" },
+  { title: "Nghe", subtitle: "Listening", description: "Làm quen nghe từ, câu ngắn và hội thoại theo cấp độ. Bộ bài nghe có âm thanh và bài kiểm tra đang được phát triển.", status: "Đang phát triển", href: "/listening", action: "Mở luyện nghe", icon: "耳" },
+  { title: "Nói", subtitle: "Speaking", description: "Luyện phản xạ giao tiếp, mẫu câu và hội thoại có hướng dẫn. Chưa có chấm phát âm tự động.", status: "Đang phát triển", href: "/speaking", action: "Mở luyện nói", icon: "口" },
+  { title: "Đọc", subtitle: "Reading", description: "Đọc từ và cấu trúc ngắn, tiến tới đoạn văn theo cấp độ. Kho bài đọc chuẩn hóa chưa được đưa vào.", status: "Đang phát triển", href: "/reading", action: "Mở luyện đọc", icon: "读" },
   { title: "Viết", subtitle: "Writing", description: "Mở công cụ luyện viết chữ Hán hiện có: vẽ chữ, luyện theo mẫu, ghi nhớ và xem hướng dẫn thứ tự nét.", status: "Prototype", href: "/writing", action: "Mở luyện viết", icon: "写" },
 ];
 
