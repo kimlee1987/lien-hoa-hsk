@@ -18,6 +18,16 @@ A Next.js + TypeScript + Tailwind platform starter for Chinese language learning
 Never commit `.env.local`, service-role keys, passwords, access tokens, or private API keys.
 Use the anon/publishable key in client code only. Protect privileged operations server-side.
 
+
+## Dual portal and Super Admin (2026-11-30)
+- Learner portal navigation is separated from CMS navigation.
+- Super Admin portal lives under `/superadmin` and is guarded by a `superadmin` role check.
+- The Supabase `user_roles` table accepts `superadmin`; Super Admins are assigned an additional `admin` role for compatibility with existing CMS policies.
+- The role/RLS patch applied to the remote project is documented at `docs/superadmin-role-rls.sql`.
+- Bootstrap SQL in `/admin/setup` grants only the two approved, verified emails; accounts must first register and confirm email.
+- Dashboard cards use live Supabase counts; modules not yet wired display an explicit not-implemented status instead of sample data.
+- Implementation is on branch `feature/dual-portal-superadmin` pending preview build validation.
+
 ## Current implemented modules
 - Dashboard with navigation to learning areas
 - Email magic-link sign-in UI and PKCE auth callback
