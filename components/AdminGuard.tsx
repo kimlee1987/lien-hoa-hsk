@@ -34,7 +34,8 @@ export default function AdminGuard({ children }: { children: ReactNode }) {
       <h1 className="text-xl font-bold">Khu vực quản trị</h1>
       <p className="text-slate-600 mt-3">{message}</p>
       <Link href="/account" className="inline-block mt-5 rounded-xl bg-emerald-700 text-white px-4 py-3">Đăng nhập / tài khoản</Link>
-      <Link href="/admin/setup" className="inline-block mt-5 border rounded-xl px-4 py-3">Hướng dẫn cấp Admin</Link>\n      <Link href="/" className="inline-block ml-2 mt-5 border rounded-xl px-4 py-3">Về Dashboard</Link>
+      <Link href="/admin/setup" className="inline-block mt-5 border rounded-xl px-4 py-3">Hướng dẫn cấp Admin</Link>
+      <Link href="/" className="inline-block ml-2 mt-5 border rounded-xl px-4 py-3">Về Dashboard</Link>
     </section>
   );
   return <>{children}</>;
