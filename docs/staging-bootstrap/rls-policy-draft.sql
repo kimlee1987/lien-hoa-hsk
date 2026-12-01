@@ -1,4 +1,5 @@
--- DRAFT ONLY: Production RLS policy catalog export, 2026-12-01.
+-- DRAFT ONLY: Production RLS policy export, 2026-12-01, with proposed Staging-only Editor publishing restriction.
+-- NOTE: curriculum_versions Editor policy intentionally tightened here: Editor may insert/update draft status only; Admin may publish.
 -- Review role grants and security semantics before use. Not yet tested on Staging.
 begin;
 
@@ -24,17 +25,19 @@ alter table public.vocabulary_review_state enable row level security;
 create policy "cms content delete admin" on public.curriculum_versions for delete to authenticated using ((EXISTS ( SELECT 1
    FROM user_roles ur
   WHERE ((ur.user_id = ( SELECT auth.uid() AS uid)) AND (ur.role = 'admin'::text)))));
-create policy "cms content insert" on public.curriculum_versions for insert to authenticated with check ((EXISTS ( SELECT 1
-   FROM user_roles ur
-  WHERE ((ur.user_id = ( SELECT auth.uid() AS uid)) AND (ur.role = ANY (ARRAY['admin'::text, 'editor'::text]))))));
+create policy "cms content insert" on public.curriculum_versions for insert to authenticated with check (
+  exists (select 1 from public.user_roles ur where ur.user_id=(select auth.uid()) and ur.role in ('admin','editor'))
+  and (status='draft' or exists(select 1 from public.user_roles ur where ur.user_id=(select auth.uid()) and ur.role='admin'))
+);
 create policy "cms content read" on public.curriculum_versions for select to authenticated using ((EXISTS ( SELECT 1
    FROM user_roles ur
   WHERE ((ur.user_id = ( SELECT auth.uid() AS uid)) AND (ur.role = ANY (ARRAY['admin'::text, 'editor'::text]))))));
-create policy "cms content update" on public.curriculum_versions for update to authenticated using ((EXISTS ( SELECT 1
-   FROM user_roles ur
-  WHERE ((ur.user_id = ( SELECT auth.uid() AS uid)) AND (ur.role = ANY (ARRAY['admin'::text, 'editor'::text])))))) with check ((EXISTS ( SELECT 1
-   FROM user_roles ur
-  WHERE ((ur.user_id = ( SELECT auth.uid() AS uid)) AND (ur.role = ANY (ARRAY['admin'::text, 'editor'::text]))))));
+create policy "cms content update" on public.curriculum_versions for update to authenticated
+using (exists (select 1 from public.user_roles ur where ur.user_id=(select auth.uid()) and ur.role in ('admin','editor')))
+with check (
+  exists(select 1 from public.user_roles ur where ur.user_id=(select auth.uid()) and ur.role='admin')
+  or (status='draft' and exists(select 1 from public.user_roles ur where ur.user_id=(select auth.uid()) and ur.role='editor'))
+);
 create policy "published curricula readable" on public.curriculum_versions for select to anon, authenticated using ((status = 'published'::text));
 create policy "exam insert own" on public.exam_attempts for insert to authenticated with check ((( SELECT auth.uid() AS uid) = user_id));
 create policy "exam own rows" on public.exam_attempts for select to authenticated using ((( SELECT auth.uid() AS uid) = user_id));
