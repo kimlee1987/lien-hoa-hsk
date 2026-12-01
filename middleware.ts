@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { hasSubscriptionExemptRole, isSubscriptionActive } from "./lib/subscription-access.js";
+import { hasSubscriptionExemptRole, isSubscriptionActive } from "./lib/subscription-access.mjs";
 
 const protectedLearningRoutes = [
   "/roadmap",
