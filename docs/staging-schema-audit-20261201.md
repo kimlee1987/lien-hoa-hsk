@@ -10,7 +10,7 @@
 - PostgreSQL 17.12, Supabase project status ACTIVE_HEALTHY.
 - 18 public tables inspected with columns, types, defaults, checks, primary keys and foreign keys.
 - Public tables currently include row counts: curriculum_versions 1; hsk_levels 9; units 6; lessons 12; vocabulary 10,960; grammar_points 231; lesson_activities 12; user_profiles 0; user_roles 1; lesson_progress 0; vocabulary_review_state 0; exam_attempts 0; user_subscriptions 0; hanzi_writing_sessions 0; hanzi_radicals 12; hanzi_character_catalog 6; hanzi_vocabulary_character_map 0; subscription_events 0.
-- RLS is enabled on all 18 public tables.
+- RLS is enabled on all 18 public tables.\n- Effective table privileges query showed anon and authenticated have SELECT/INSERT/UPDATE/DELETE privileges across all 18 tables. RLS currently constrains row access; do not copy this broad privilege pattern into Staging blindly. Add a least-privilege grant matrix after mapping application operations.
 - Read-only catalog inspection identified indexes, RLS policies, two private functions and a public vocabulary-publish guard function, plus subscription audit and vocabulary publishing triggers.
 
 ## Public table inventory (18)
