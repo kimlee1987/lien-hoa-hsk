@@ -1,6 +1,6 @@
 # Staging Bootstrap Verification & Security Test Matrix
 
-**Status: test plan only.** This is not evidence that SQL has passed. Bootstrap SQL remains unvalidated and must not be executed until it passes PostgreSQL syntax validation on a disposable database.
+**Status: partial smoke test PASS, security validation pending.** The combined bootstrap bundle has passed a PostgreSQL transaction/rollback smoke test on the actual empty Staging project. Structural counts (18 tables, 18 RLS-enabled, 71 policies, no anon privileges on learner/private tables) were checked inside the rolled-back transaction. Real role/JWT behavior, cross-user isolation, publish restrictions, bootstrap durability, and Preview integration are NOT validated. Do not perform durable bootstrap until those gates are passed.
 
 ## Gate 0 — prerequisites
 - [ ] Validate all SQL files with PostgreSQL 17 parser/runner on disposable empty database.
