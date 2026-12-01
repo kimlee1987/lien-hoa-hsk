@@ -1,9 +1,13 @@
 -- DRAFT ONLY — HSK 1.17.3
 -- Intended target: Supabase STAGING only. Do not apply to Production.
 -- Schema was reviewed against Staging on 2026-12-01.
--- This draft is not yet a Supabase migration (CLI unavailable in the workspace).
--- Before converting to a migration: generate via `supabase migration new`,
--- review role/policy names, then test on Staging.
+-- This draft is not yet a Supabase migration (Supabase CLI unavailable in workspace).
+-- Before conversion: generate with `supabase migration new`, review policies/roles,
+-- then apply only to Staging and verify with authenticated test users.
+
+-- Supporting unique key for composite lesson/activity foreign keys.
+create unique index if not exists lesson_activities_id_lesson_id_uq
+  on public.lesson_activities(id, lesson_id);
 
 create table if not exists public.quiz_attempts (
   id uuid primary key default gen_random_uuid(),
@@ -52,7 +56,7 @@ create table if not exists public.writing_submissions (
   status text not null default 'submitted'
     check (status in ('submitted','reviewed','returned')),
   feedback jsonb,
-  reviewed_by uuid references auth.users(id) on delete set null,
+  reviewed_by uuid references auth.users(id) on delete restrict,
   reviewed_at timestamptz,
   submitted_at timestamptz not null default now(),
   constraint writing_submissions_activity_lesson_fk
@@ -61,7 +65,7 @@ create table if not exists public.writing_submissions (
   constraint writing_submissions_review_state_check
     check (
       (status = 'submitted' and reviewed_by is null and reviewed_at is null)
-      or (status in ('reviewed','returned') and reviewed_at is not null)
+      or (status in ('reviewed','returned') and reviewed_by is not null and reviewed_at is not null)
     )
 );
 
@@ -90,15 +94,21 @@ create policy "writing submissions staff update"
     select 1 from public.user_roles ur
     where ur.user_id = (select auth.uid()) and ur.role in ('admin','editor')
   ))
-  with check (exists (
-    select 1 from public.user_roles ur
-    where ur.user_id = (select auth.uid()) and ur.role in ('admin','editor')
-  ));
+  with check (
+    exists (
+      select 1 from public.user_roles ur
+      where ur.user_id = (select auth.uid()) and ur.role in ('admin','editor')
+    )
+    and (
+      (status = 'submitted' and reviewed_by is null and reviewed_at is null)
+      or (status in ('reviewed','returned') and reviewed_by = (select auth.uid()) and reviewed_at is not null)
+    )
+  );
 grant select, insert on public.writing_submissions to authenticated;
 grant update (status, feedback, reviewed_by, reviewed_at) on public.writing_submissions to authenticated;
 
--- QA note: quiz scores are client-reported in the current app. These tables
--- provide attempt history and row ownership, not tamper-proof scoring.
--- Before launch, validate quiz answers server-side or via a trusted backend.
--- Also validate activity_type ('quiz' / 'writing') in trusted application code
--- or add a trigger before allowing submissions; FK only guarantees activity exists.
+-- QA note: quiz scores/answers are client-reported in current frontend.
+-- This schema records attempts and row ownership; it does not make scores tamper-proof.
+-- Trusted server-side answer evaluation is a follow-up before treating scores as official.
+-- The activity FK guarantees activity exists and matches the lesson; app/server
+-- validation must confirm activity_type is 'quiz' or 'writing' respectively.
