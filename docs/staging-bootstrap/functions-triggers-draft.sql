@@ -48,6 +48,7 @@ $function$;
 CREATE OR REPLACE FUNCTION public.guard_vocabulary_publish()
  RETURNS trigger
  LANGUAGE plpgsql
+ SET search_path TO ''
 AS $function$
 BEGIN
   IF NEW.is_published = true AND (OLD.is_published IS DISTINCT FROM true) THEN
