@@ -40,8 +40,11 @@ DO $$ BEGIN
  IF EXISTS(SELECT 1 FROM public.hanzi_vocabulary_character_map WHERE character='测') THEN RAISE EXCEPTION 'SuperAdmin map cascade/delete denied'; END IF;
 END $$;
 
--- Anonymous Published-only SELECT baseline remains.
+-- Anonymous Published-only SELECT baseline remains; assert exact visibility.
 SET ROLE anon;
-SELECT count(*) FROM public.vocabulary WHERE is_published=true;
-SELECT count(*) FROM public.vocabulary WHERE is_published=false;
+DO $ DECLARE published_count integer; draft_count integer; BEGIN
+ SELECT count(*) INTO published_count FROM public.vocabulary WHERE is_published=true;
+ SELECT count(*) INTO draft_count FROM public.vocabulary WHERE is_published=false;
+ IF published_count <> 1 OR draft_count <> 0 THEN RAISE EXCEPTION 'Anon visibility expected published=1,draft=0 but got %, %',published_count,draft_count; END IF;
+END $;
 RESET ROLE;
