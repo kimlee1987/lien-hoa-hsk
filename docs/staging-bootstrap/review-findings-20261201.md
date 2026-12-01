@@ -44,3 +44,8 @@ Observed operations:
 4. Produce one ordered Staging-only bootstrap script and verification queries.
 5. Owner executes in Staging SQL Editor because connector access to the Staging project is denied; then verify catalog metadata.
 6. Only after Staging validation, configure Preview environment to Staging and run integration/security tests.
+
+## Validation environment check
+- No `psql`, `pg_format`, Docker, or Python `pglast` parser is available in the current execution environment. Node is available, but no PostgreSQL parser package was preinstalled. Therefore PostgreSQL syntax validation is NOT PASS; the DDL and policies remain unvalidated.
+- Read-only verification script added at `docs/staging-bootstrap/verify-staging-metadata.sql`. It checks table/RLS metadata, policies, function security settings, required extensions and grants after bootstrap; it does not inspect learner rows.
+- Do not execute bootstrap until a parser or disposable PostgreSQL/Supabase environment validates all SQL. The Staging connector access-denial prevents direct validation here.
