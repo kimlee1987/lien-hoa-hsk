@@ -8,8 +8,8 @@
 
 ## Route
 - Admin route: `/admin/vocabulary-import`.
-- 100 rows/page; HSK filter; text search on current page.
-- Quality flags for missing Hanzi, Pinyin, Vietnamese meaning, Hán Việt, unverified source and duplicates on current page.
+- 100 rows/page; HSK filter; text search on current page; quality filter (missing fields, duplicate, unverified source, basic-clean).
+- Quality flags for missing Hanzi, Pinyin, Vietnamese meaning, Hán Việt, unverified source and duplicates within the loaded page. Duplicate approval check uses Hanzi plus case-insensitive Pinyin across the table.
 - Edit Hanzi, Hán Việt, Pinyin, meaning, level; add notes and source-verification attestation.
 - Editing resets workflow to draft. Import/source IDs remain.
 
