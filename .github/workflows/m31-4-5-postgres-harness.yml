@@ -54,5 +54,5 @@ jobs:
         run: psql -h 127.0.0.1 -U postgres -d rls_harness -v ON_ERROR_STOP=1 -f tests/security/m31-4-4/m31-4-2_review_migration_exact.sql
       - name: Test Editor/Admin/SuperAdmin RLS behavior on exact migration
         env:
-          PGPASSWORD: test_only_password
-        run: psql -h 127.0.0.1 -U postgres -d rls_harness -v ON_ERROR_STOP=1 -f tests/security/m31-4-4/role_behavior_test.sql
+          PGPASSWORD: harness_role_password
+        run: psql -h 127.0.0.1 -U authenticated -d rls_harness -v ON_ERROR_STOP=1 -f tests/security/m31-4-4/role_behavior_test.sql
