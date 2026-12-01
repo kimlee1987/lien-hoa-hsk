@@ -76,3 +76,15 @@ Observed operations:
 - Corrected DDL constraint ordering: primary/unique constraints first, then CHECK constraints, then foreign keys; also cleaned duplicate terminators.
 - Second transaction smoke test completed without SQL errors and returned empty query results (normal for DDL); transaction rollback retained the empty Staging state.
 - This validates SQL parse/execution and dependencies within the tested transaction, not application-level RLS behavior. Authenticated role simulation, cross-user negative tests, and preview integration remain pending.
+
+
+## Transactional structure validation — 2026-12-01 (connector)
+
+Combined bootstrap bundle was executed on the real Staging database inside a transaction and rolled back. A follow-up structure query within the same transaction reported:
+- 18 tables created in the transaction
+- RLS enabled on all 18
+- 71 policies created
+- 0 anon privileges on learner/private table set
+- 1 role-insert policy (restricted to private.is_superadmin)
+
+The transaction was rolled back. A separate metadata check confirmed Staging remains empty (0 public tables, 0 policies, no private schema/functions/triggers). This is a SQL/structure smoke test only. It does NOT prove real role/JWT behavior, cross-user isolation, Editor publish restrictions, or Auth/Preview integration; those tests remain blockers before durable bootstrap.
