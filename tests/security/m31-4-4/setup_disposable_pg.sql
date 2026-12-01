@@ -90,14 +90,14 @@ CREATE POLICY "character map delete editors" ON public.hanzi_vocabulary_characte
  EXISTS(SELECT 1 FROM public.user_roles ur WHERE ur.user_id=(SELECT auth.uid()) AND ur.role IN('admin','editor'))
 );
 -- Published content public-read baseline, mirroring consolidated repository policy migration.
-CREATE POLICY "published vocabulary readable" ON public.vocabulary FOR SELECT TO anon USING(is_published=true);
+CREATE POLICY "published vocabulary readable" ON public.vocabulary FOR SELECT TO anon,authenticated USING(is_published=true);
 CREATE POLICY "published grammar readable" ON public.grammar_points FOR SELECT TO anon USING(is_published=true);
 CREATE POLICY "published levels readable" ON public.hsk_levels FOR SELECT TO anon USING(is_published=true);
 CREATE POLICY "published units readable" ON public.units FOR SELECT TO anon USING(is_published=true);
 CREATE POLICY "published lessons readable" ON public.lessons FOR SELECT TO anon USING(is_published=true);
 CREATE POLICY "published activities readable" ON public.lesson_activities FOR SELECT TO anon USING(is_published=true);
 CREATE POLICY "published curricula readable" ON public.curriculum_versions FOR SELECT TO anon USING(status='published');
-GRANT SELECT ON public.vocabulary,public.grammar_points,public.hsk_levels,public.units,public.lessons,public.lesson_activities,public.curriculum_versions TO anon;
+GRANT SELECT ON public.vocabulary,public.grammar_points,public.hsk_levels,public.units,public.lessons,public.lesson_activities,public.curriculum_versions TO anon,authenticated;
 INSERT INTO public.vocabulary(id,is_published) VALUES
  ('90000000-0000-0000-0000-000000000001',true),
  ('90000000-0000-0000-0000-000000000002',false);
