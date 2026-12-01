@@ -4,7 +4,6 @@ INSERT INTO public.user_roles(user_id,role) VALUES
  ('10000000-0000-0000-0000-000000000002','admin'),
  ('10000000-0000-0000-0000-000000000003','superadmin');
 
-SET ROLE authenticated;
 -- Editor can insert Draft, but cannot publish on insert or update.
 SELECT set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000001',false);
 DO $$ BEGIN RAISE NOTICE 'diagnostic current_user=%, auth_uid=%, editor_role_exists=%', current_user, auth.uid(), EXISTS(SELECT 1 FROM public.user_roles WHERE user_id=auth.uid() AND role='editor'); END $$;
@@ -46,4 +45,3 @@ DELETE FROM public.vocabulary WHERE id='20000000-0000-0000-0000-000000000003';
 -- SuperAdmin can delete Hanzi catalog rows.
 SELECT set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000003',false);
 DELETE FROM public.hanzi_character_catalog WHERE id='40000000-0000-0000-0000-000000000001';
-RESET ROLE;
