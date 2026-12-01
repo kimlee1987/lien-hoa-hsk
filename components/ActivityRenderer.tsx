@@ -67,7 +67,7 @@ function SpeakingPractice({ prompts }: { prompts: string[] }) {
 }
 
 export default function ActivityRenderer({ activity }: { activity: LessonActivity }) {
-  const content=activity.content||{};
+  const content=useMemo(()=>activity.content||{},[activity.content]);
   const items=useMemo(()=>Array.isArray(content.items)?content.items as Record<string,unknown>[]:[],[content]);
   return <article className="border bg-white rounded-2xl p-4 sm:p-5"><header><p className="text-xs font-semibold tracking-wider text-emerald-700 uppercase">{activity.activity_type}</p><h3 className="font-semibold text-lg mt-1">{activity.title}</h3>{activity.instructions_vi&&<p className="text-sm text-slate-500 mt-2">{activity.instructions_vi}</p>}</header>
     {activity.activity_type==="flashcards"&&<Flashcards items={items as Flashcard[]}/>}
