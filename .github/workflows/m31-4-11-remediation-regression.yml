@@ -1,0 +1,53 @@
+name: M31.4.11 Remediation Disposable Regression
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - test/m31-4-4-rls-isolated
+    paths:
+      - tests/security/m31-4-11/**
+      - tests/security/m31-4-4/setup_disposable_pg.sql
+      - .github/workflows/m31-4-11-remediation-regression.yml
+permissions:
+  contents: read
+jobs:
+  disposable-postgres-regression:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ci_password
+          POSTGRES_DB: security_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d security_ci"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: test/m31-4-4-rls-isolated
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Set disposable database connection
+        run: echo "PGPASSWORD=ci_password" >> "$GITHUB_ENV"
+      - name: Setup harness
+        run: psql -h localhost -U postgres -d security_ci -v ON_ERROR_STOP=1 -f tests/security/m31-4-4/setup_disposable_pg.sql
+      - name: Stub trigger function for config test only
+        run: psql -h localhost -U postgres -d security_ci -v ON_ERROR_STOP=1 -c "CREATE FUNCTION public.guard_vocabulary_publish() RETURNS trigger LANGUAGE plpgsql AS \$\$ BEGIN RETURN NEW; END \$\$;"
+      - name: Apply remediation candidate (idempotency pass 1)
+        run: psql -h localhost -U postgres -d security_ci -v ON_ERROR_STOP=1 -f tests/security/m31-4-11/remediation_candidate.sql
+      - name: Apply remediation candidate (idempotency pass 2)
+        run: psql -h localhost -U postgres -d security_ci -v ON_ERROR_STOP=1 -f tests/security/m31-4-11/remediation_candidate.sql
+      - name: Catalog and privilege assertions
+        run: psql -h localhost -U postgres -d security_ci -v ON_ERROR_STOP=1 -f tests/security/m31-4-11/test_assertions.sql
+      - name: Role behavior assertions
+        run: psql -h localhost -U postgres -d security_ci -v ON_ERROR_STOP=1 -f tests/security/m31-4-11/test_behavior.sql
+      - name: Apply rollback candidate (disposable only)
+        run: psql -h localhost -U postgres -d security_ci -v ON_ERROR_STOP=1 -f tests/security/m31-4-11/rollback_candidate.sql
+      - name: Rollback policy assertion
+        run: |
+          psql -h localhost -U postgres -d security_ci -v ON_ERROR_STOP=1 -c "DO \$\$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_policy WHERE polname='radicals delete editors' AND pg_get_expr(polqual,polrelid) ILIKE '%editor%') THEN RAISE EXCEPTION 'rollback did not restore editor policy'; END IF; END \$\$;"
