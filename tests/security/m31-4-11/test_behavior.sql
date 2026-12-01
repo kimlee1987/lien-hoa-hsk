@@ -2,9 +2,9 @@
 \set ON_ERROR_STOP on
 -- Seed representative Hanzi rows and vocabulary-map row.
 INSERT INTO public.hanzi_radicals(radical,radical_name_vi,meaning_vi) VALUES ('CI-R','test','test');
-INSERT INTO public.hanzi_character_catalog(character,pinyin,meaning_vi,radical) VALUES ('测','cè','test','CI-R');
+INSERT INTO public.hanzi_character_catalog(character,pinyin,meaning_vi,radical) VALUES ('测','cè','test','CI-R'),('验','yàn','test','CI-R');
 INSERT INTO public.hanzi_vocabulary_character_map(vocabulary_id,character,character_position)
-VALUES ('90000000-0000-0000-0000-000000000001','测',0);
+VALUES ('90000000-0000-0000-0000-000000000001','测',0),('90000000-0000-0000-0000-000000000001','验',1);
 
 -- Editor must be denied deletes on all 3 targets (RLS-filtered 0 rows).
 SET ROLE authenticated;
@@ -19,14 +19,18 @@ DO $$ BEGIN
  IF NOT EXISTS(SELECT 1 FROM public.hanzi_vocabulary_character_map WHERE character='测') THEN RAISE EXCEPTION 'Editor deleted map entry'; END IF;
 END $$;
 
--- Admin DELETE allowed for radical.
+-- Admin DELETE allowed for radical and directly on the mapping table.
 SET ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000002',false);
 DELETE FROM public.hanzi_radicals WHERE radical='CI-R';
+DELETE FROM public.hanzi_vocabulary_character_map WHERE character='验';
 RESET ROLE;
-DO $$ BEGIN IF EXISTS(SELECT 1 FROM public.hanzi_radicals WHERE radical='CI-R') THEN RAISE EXCEPTION 'Admin delete denied'; END IF; END $$;
+DO $ BEGIN
+ IF EXISTS(SELECT 1 FROM public.hanzi_radicals WHERE radical='CI-R') THEN RAISE EXCEPTION 'Admin radical delete denied'; END IF;
+ IF EXISTS(SELECT 1 FROM public.hanzi_vocabulary_character_map WHERE character='验') THEN RAISE EXCEPTION 'Admin map delete denied'; END IF;
+END $;
 
--- SuperAdmin DELETE allowed for catalog and mapping. Use FK cascade on map character.
+-- SuperAdmin DELETE allowed for catalog. Character-map row for that character is removed by the FK cascade.
 SET ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000003',false);
 DELETE FROM public.hanzi_character_catalog WHERE character='测';
