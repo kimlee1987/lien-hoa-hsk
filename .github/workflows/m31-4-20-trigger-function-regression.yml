@@ -1,0 +1,58 @@
+name: M31.4.20 Trigger Function Disposable Regression
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - test/m31-4-4-rls-isolated
+    paths:
+      - tests/security/m31-4-19/**
+      - tests/security/m31-4-20/**
+      - .github/workflows/m31-4-20-trigger-function-regression.yml
+permissions:
+  contents: read
+jobs:
+  trigger-function-regression:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ci_only_password
+          POSTGRES_DB: security_m31_420
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d security_m31_420"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: test/m31-4-4-rls-isolated
+      - name: Install psql
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Setup synthetic schema
+        env:
+          PGPASSWORD: ci_only_password
+        run: psql -h 127.0.0.1 -U postgres -d security_m31_420 -v ON_ERROR_STOP=1 -f tests/security/m31-4-20/setup.sql
+      - name: Apply M31.4.19 candidate
+        env:
+          PGPASSWORD: ci_only_password
+        run: psql -h 127.0.0.1 -U postgres -d security_m31_420 -v ON_ERROR_STOP=1 -f tests/security/m31-4-19/candidate.sql
+      - name: Assert candidate catalogs and ACL
+        env:
+          PGPASSWORD: ci_only_password
+        run: psql -h 127.0.0.1 -U postgres -d security_m31_420 -v ON_ERROR_STOP=1 -f tests/security/m31-4-20/assertions.sql
+      - name: Behavior regression (synthetic)
+        env:
+          PGPASSWORD: ci_only_password
+        run: psql -h 127.0.0.1 -U postgres -d security_m31_420 -v ON_ERROR_STOP=1 -f tests/security/m31-4-20/behavior.sql
+      - name: Apply rollback in disposable DB
+        env:
+          PGPASSWORD: ci_only_password
+        run: psql -h 127.0.0.1 -U postgres -d security_m31_420 -v ON_ERROR_STOP=1 -f tests/security/m31-4-19/rollback.sql
+      - name: Assert rollback
+        env:
+          PGPASSWORD: ci_only_password
+        run: psql -h 127.0.0.1 -U postgres -d security_m31_420 -v ON_ERROR_STOP=1 -f tests/security/m31-4-20/rollback_assertions.sql
