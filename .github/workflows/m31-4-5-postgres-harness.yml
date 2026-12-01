@@ -1,5 +1,4 @@
 name: M31.4.5 Disposable PostgreSQL Harness
-
 on:
   push:
     branches:
@@ -8,12 +7,10 @@ on:
       - "tests/security/m31-4-4/**"
       - ".github/workflows/m31-4-5-postgres-harness.yml"
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
-  harness-bootstrap:
+  harness-bootstrap-and-policy-mirror-tests:
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -38,29 +35,16 @@ jobs:
       - name: Assert harness setup
         env:
           PGPASSWORD: test_only_password
-        run: |
-          psql -h 127.0.0.1 -U postgres -d rls_harness -v ON_ERROR_STOP=1 <<'SQL'
-          DO $$
-          DECLARE
-            rls_count integer;
-            table_count integer;
-          BEGIN
-            SELECT count(*) INTO table_count
-            FROM pg_tables
-            WHERE schemaname='public'
-              AND tablename IN ('vocabulary','grammar_points','hsk_levels','units','lessons','lesson_activities','curriculum_versions','hanzi_character_catalog','hanzi_radicals','hanzi_vocabulary_character_map');
-            IF table_count <> 10 THEN
-              RAISE EXCEPTION 'Expected 10 harness tables, got %', table_count;
-            END IF;
-            SELECT count(*) INTO rls_count
-            FROM pg_class c
-            JOIN pg_namespace n ON n.oid=c.relnamespace
-            WHERE n.nspname='public'
-              AND c.relname IN ('vocabulary','grammar_points','hsk_levels','units','lessons','lesson_activities','curriculum_versions','hanzi_character_catalog','hanzi_radicals','hanzi_vocabulary_character_map')
-              AND c.relrowsecurity;
-            IF rls_count <> 10 THEN
-              RAISE EXCEPTION 'Expected RLS enabled on 10 tables, got %', rls_count;
-            END IF;
-            RAISE NOTICE 'Harness bootstrap PASS: 10 tables, RLS enabled on all';
-          END $$;
-          SQL
+        run: psql -h 127.0.0.1 -U postgres -d rls_harness -v ON_ERROR_STOP=1 -f tests/security/m31-4-4/assert_harness.sql
+      - name: Apply test-only policy mirror first run
+        env:
+          PGPASSWORD: test_only_password
+        run: psql -h 127.0.0.1 -U postgres -d rls_harness -v ON_ERROR_STOP=1 -f tests/security/m31-4-4/policy_mirror_test_only.sql
+      - name: Apply test-only policy mirror second run (idempotency)
+        env:
+          PGPASSWORD: test_only_password
+        run: psql -h 127.0.0.1 -U postgres -d rls_harness -v ON_ERROR_STOP=1 -f tests/security/m31-4-4/policy_mirror_test_only.sql
+      - name: Test Editor/Admin/SuperAdmin RLS behavior
+        env:
+          PGPASSWORD: test_only_password
+        run: psql -h 127.0.0.1 -U postgres -d rls_harness -v ON_ERROR_STOP=1 -f tests/security/m31-4-4/role_behavior_test.sql
