@@ -1,11 +1,10 @@
--- M31.4.4 disposable PostgreSQL harness setup
--- ONLY for a disposable database. Do not point at production.
+-- M31.4.7 disposable compatibility harness; isolated CI only, never Production.
 BEGIN;
 CREATE ROLE authenticated LOGIN PASSWORD 'harness_role_password';
-CREATE ROLE anon NOLOGIN;
+CREATE ROLE anon LOGIN PASSWORD 'anon_harness_password';
 CREATE SCHEMA auth;
 CREATE SCHEMA private;
-GRANT USAGE ON SCHEMA auth, private TO authenticated;
+GRANT USAGE ON SCHEMA auth, private TO authenticated, anon;
 CREATE OR REPLACE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$
   SELECT NULLIF(current_setting('request.jwt.claim.sub', true), '')::uuid
 $$;
@@ -17,7 +16,7 @@ INSERT INTO public.user_roles(user_id,role) VALUES
 CREATE OR REPLACE FUNCTION private.is_superadmin() RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path='' AS $$
   SELECT EXISTS (SELECT 1 FROM public.user_roles ur WHERE ur.user_id=auth.uid() AND ur.role='superadmin')
 $$;
-GRANT EXECUTE ON FUNCTION auth.uid() TO authenticated;
+GRANT EXECUTE ON FUNCTION auth.uid() TO authenticated, anon;
 GRANT EXECUTE ON FUNCTION private.is_superadmin() TO authenticated;
 GRANT SELECT ON public.user_roles TO authenticated;
 CREATE TABLE public.vocabulary(id uuid primary key default gen_random_uuid(), is_published boolean default false);
@@ -27,13 +26,69 @@ CREATE TABLE public.units(id uuid primary key default gen_random_uuid(), is_publ
 CREATE TABLE public.lessons(id uuid primary key default gen_random_uuid(), is_published boolean default false);
 CREATE TABLE public.lesson_activities(id uuid primary key default gen_random_uuid(), is_published boolean default false);
 CREATE TABLE public.curriculum_versions(id uuid primary key default gen_random_uuid(), status text default 'draft');
-CREATE TABLE public.hanzi_character_catalog(id uuid primary key default gen_random_uuid());
-CREATE TABLE public.hanzi_radicals(id uuid primary key default gen_random_uuid());
-CREATE TABLE public.hanzi_vocabulary_character_map(id uuid primary key default gen_random_uuid());
+-- Hanzi schema mirrors the actual migration shape (character/radical text keys, map FK).
+CREATE TABLE public.hanzi_radicals(
+ radical text primary key, radical_name_vi text not null, meaning_vi text not null,
+ stroke_count smallint, source_label text not null default 'Liên Hoa HSK curated',
+ source_license text not null default 'Liên Hoa HSK original content', created_at timestamptz not null default now()
+);
+CREATE TABLE public.hanzi_character_catalog(
+ character text primary key check(char_length(character)=1), pinyin text, meaning_vi text,
+ stroke_count smallint, radical text references public.hanzi_radicals(radical),
+ structure text, components jsonb not null default '[]'::jsonb, data_source text, data_license text,
+ data_version text, reviewed boolean not null default false, updated_at timestamptz not null default now()
+);
+CREATE TABLE public.hanzi_vocabulary_character_map(
+ vocabulary_id uuid not null references public.vocabulary(id) on delete cascade,
+ character text not null references public.hanzi_character_catalog(character) on delete cascade,
+ character_position smallint not null check(character_position>=0),
+ primary key(vocabulary_id,character_position)
+);
 DO $$ DECLARE t text; BEGIN
  FOREACH t IN ARRAY ARRAY['vocabulary','grammar_points','hsk_levels','units','lessons','lesson_activities','curriculum_versions','hanzi_character_catalog','hanzi_radicals','hanzi_vocabulary_character_map'] LOOP
   EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY',t);
   EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE ON public.%I TO authenticated',t);
  END LOOP;
 END $$;
+-- Baseline Hanzi policies from the repository migrations, including permissive Editor DELETE.
+CREATE POLICY "radicals readable" ON public.hanzi_radicals FOR SELECT TO anon,authenticated USING(true);
+CREATE POLICY "catalog readable" ON public.hanzi_character_catalog FOR SELECT TO anon,authenticated USING(true);
+CREATE POLICY "character map readable" ON public.hanzi_vocabulary_character_map FOR SELECT TO anon,authenticated USING(
+ EXISTS(SELECT 1 FROM public.vocabulary v WHERE v.id=vocabulary_id AND v.is_published=true)
+);
+CREATE POLICY "radicals insert editors" ON public.hanzi_radicals FOR INSERT TO authenticated WITH CHECK(
+ EXISTS(SELECT 1 FROM public.user_roles ur WHERE ur.user_id=(SELECT auth.uid()) AND ur.role IN('admin','editor'))
+);
+CREATE POLICY "radicals update editors" ON public.hanzi_radicals FOR UPDATE TO authenticated USING(
+ EXISTS(SELECT 1 FROM public.user_roles ur WHERE ur.user_id=(SELECT auth.uid()) AND ur.role IN('admin','editor'))
+) WITH CHECK(
+ EXISTS(SELECT 1 FROM public.user_roles ur WHERE ur.user_id=(SELECT auth.uid()) AND ur.role IN('admin','editor'))
+);
+CREATE POLICY "radicals delete editors" ON public.hanzi_radicals FOR DELETE TO authenticated USING(
+ EXISTS(SELECT 1 FROM public.user_roles ur WHERE ur.user_id=(SELECT auth.uid()) AND ur.role IN('admin','editor'))
+);
+CREATE POLICY "catalog insert editors" ON public.hanzi_character_catalog FOR INSERT TO authenticated WITH CHECK(
+ EXISTS(SELECT 1 FROM public.user_roles ur WHERE ur.user_id=(SELECT auth.uid()) AND ur.role IN('admin','editor'))
+);
+CREATE POLICY "catalog update editors" ON public.hanzi_character_catalog FOR UPDATE TO authenticated USING(
+ EXISTS(SELECT 1 FROM public.user_roles ur WHERE ur.user_id=(SELECT auth.uid()) AND ur.role IN('admin','editor'))
+) WITH CHECK(
+ EXISTS(SELECT 1 FROM public.user_roles ur WHERE ur.user_id=(SELECT auth.uid()) AND ur.role IN('admin','editor'))
+);
+CREATE POLICY "catalog delete editors" ON public.hanzi_character_catalog FOR DELETE TO authenticated USING(
+ EXISTS(SELECT 1 FROM public.user_roles ur WHERE ur.user_id=(SELECT auth.uid()) AND ur.role IN('admin','editor'))
+);
+CREATE POLICY "character map insert editors" ON public.hanzi_vocabulary_character_map FOR INSERT TO authenticated WITH CHECK(
+ EXISTS(SELECT 1 FROM public.user_roles ur WHERE ur.user_id=(SELECT auth.uid()) AND ur.role IN('admin','editor'))
+);
+CREATE POLICY "character map update editors" ON public.hanzi_vocabulary_character_map FOR UPDATE TO authenticated USING(
+ EXISTS(SELECT 1 FROM public.user_roles ur WHERE ur.user_id=(SELECT auth.uid()) AND ur.role IN('admin','editor'))
+) WITH CHECK(
+ EXISTS(SELECT 1 FROM public.user_roles ur WHERE ur.user_id=(SELECT auth.uid()) AND ur.role IN('admin','editor'))
+);
+CREATE POLICY "character map delete editors" ON public.hanzi_vocabulary_character_map FOR DELETE TO authenticated USING(
+ EXISTS(SELECT 1 FROM public.user_roles ur WHERE ur.user_id=(SELECT auth.uid()) AND ur.role IN('admin','editor'))
+);
+GRANT SELECT ON public.hanzi_radicals,public.hanzi_character_catalog,public.hanzi_vocabulary_character_map TO anon,authenticated;
+GRANT INSERT,UPDATE,DELETE ON public.hanzi_radicals,public.hanzi_character_catalog,public.hanzi_vocabulary_character_map TO authenticated;
 COMMIT;
