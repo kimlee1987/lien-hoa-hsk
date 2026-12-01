@@ -102,3 +102,10 @@ After the combined transaction/rollback smoke test, the reviewed bootstrap SQL w
 Security linter initially reported mutable search_path for `public.guard_vocabulary_publish`. Draft and Staging function were updated to set empty search_path, and security issue check rerun returned no findings. No Production changes were made.
 
 Remaining validation: real JWT/role RLS tests (learner/editor/admin/superadmin), cross-user isolation, Editor publish restrictions, Auth signup/login and app Preview integration. Staging schema bootstrap is complete; these tests are still gates before Preview configuration.
+
+
+## Vercel Preview isolation — 2026-12-01
+
+- Created branch-scoped Preview env overrides for branch staging-schema-audit-20261201: NEXT_PUBLIC_SUPABASE_URL points to Staging and NEXT_PUBLIC_SUPABASE_ANON_KEY is the Staging publishable/anon key. Verified metadata without decrypting values.
+- Existing Production and general Preview variables were not changed.
+- Deployment attempt was blocked by Vercel Free daily deployment API quota: over 100 deployments, retry after 24 hours. No plan upgrade or quota settings were changed. Current Preview build has not yet consumed the branch-scoped env values; redeploy is pending quota reset.
