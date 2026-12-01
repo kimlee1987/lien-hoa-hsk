@@ -37,7 +37,17 @@ create policy "quiz attempts select own"
   using ((select auth.uid()) = user_id);
 create policy "quiz attempts insert own"
   on public.quiz_attempts for insert to authenticated
-  with check ((select auth.uid()) = user_id);
+  with check (
+    (select auth.uid()) = user_id
+    and exists (
+      select 1 from public.lesson_activities la
+      join public.lessons l on l.id = la.lesson_id
+      join public.units u on u.id = l.unit_id
+      where la.id = activity_id and la.lesson_id = lesson_id
+        and la.activity_type = 'quiz' and la.is_published = true
+        and l.is_published = true and u.is_published = true
+    )
+  );
 create policy "quiz attempts staff read"
   on public.quiz_attempts for select to authenticated
   using (exists (
@@ -80,8 +90,18 @@ create policy "writing submissions select own"
   using ((select auth.uid()) = user_id);
 create policy "writing submissions insert own"
   on public.writing_submissions for insert to authenticated
-  with check ((select auth.uid()) = user_id and status = 'submitted'
-    and reviewed_by is null and reviewed_at is null and feedback is null);
+  with check (
+    (select auth.uid()) = user_id and status = 'submitted'
+    and reviewed_by is null and reviewed_at is null and feedback is null
+    and exists (
+      select 1 from public.lesson_activities la
+      join public.lessons l on l.id = la.lesson_id
+      join public.units u on u.id = l.unit_id
+      where la.id = activity_id and la.lesson_id = lesson_id
+        and la.activity_type = 'writing' and la.is_published = true
+        and l.is_published = true and u.is_published = true
+    )
+  );
 create policy "writing submissions staff read"
   on public.writing_submissions for select to authenticated
   using (exists (
