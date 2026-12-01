@@ -37,6 +37,9 @@ INSERT INTO public.hanzi_character_catalog(character,pinyin,meaning_vi,radical) 
 UPDATE public.hanzi_character_catalog SET meaning_vi='Rừng cây' WHERE character='林';
 INSERT INTO public.hanzi_vocabulary_character_map(vocabulary_id,character,character_position)
 VALUES ('20000000-0000-0000-0000-000000000001','林',0);
+INSERT INTO public.vocabulary(id,is_published) VALUES ('20000000-0000-0000-0000-000000000004',false);
+INSERT INTO public.hanzi_vocabulary_character_map(vocabulary_id,character,character_position)
+VALUES ('20000000-0000-0000-0000-000000000004','林',0);
 DO $$ BEGIN
  DELETE FROM public.hanzi_character_catalog WHERE character='林';
  IF FOUND THEN RAISE EXCEPTION 'FAIL: editor deleted Hanzi catalog row'; END IF;
@@ -47,10 +50,12 @@ DO $$ BEGIN
 END $$;
 -- Admin may publish/delete CMS and delete Hanzi reference rows.
 SELECT set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000002',false);
-INSERT INTO public.vocabulary(id,is_published) VALUES ('20000000-0000-0000-0000-000000000003',true);
+INSERT INTO public.vocabulary(id,is_published) VALUES ('20000000-0000-0000-0000-000000000003',false);
+UPDATE public.vocabulary SET is_published=true WHERE id='20000000-0000-0000-0000-000000000003';
 DELETE FROM public.vocabulary WHERE id='20000000-0000-0000-0000-000000000003';
+DELETE FROM public.hanzi_vocabulary_character_map WHERE vocabulary_id='20000000-0000-0000-0000-000000000001';
 DELETE FROM public.hanzi_character_catalog WHERE character='林';
 DELETE FROM public.hanzi_radicals WHERE radical='木';
--- SuperAdmin may delete Hanzi mapping/reference rows.
+-- SuperAdmin may delete remaining Hanzi mapping rows.
 SELECT set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000003',false);
-DELETE FROM public.hanzi_vocabulary_character_map WHERE vocabulary_id='20000000-0000-0000-0000-000000000001';
+DELETE FROM public.hanzi_vocabulary_character_map WHERE vocabulary_id='20000000-0000-0000-0000-000000000004';
