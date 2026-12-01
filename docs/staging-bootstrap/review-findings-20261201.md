@@ -88,3 +88,17 @@ Combined bootstrap bundle was executed on the real Staging database inside a tra
 - 1 role-insert policy (restricted to private.is_superadmin)
 
 The transaction was rolled back. A separate metadata check confirmed Staging remains empty (0 public tables, 0 policies, no private schema/functions/triggers). This is a SQL/structure smoke test only. It does NOT prove real role/JWT behavior, cross-user isolation, Editor publish restrictions, or Auth/Preview integration; those tests remain blockers before durable bootstrap.
+
+
+## Durable Staging bootstrap — 2026-12-01
+
+After the combined transaction/rollback smoke test, the reviewed bootstrap SQL was applied as a Supabase migration to **Staging only**:
+- Migration `staging_bootstrap_schema_audit_20261201` applied successfully.
+- Metadata confirms 18 public tables, RLS on all 18, 71 policies, 3 functions, and 2 triggers.
+- No anon INSERT/UPDATE/DELETE grants on the learner/private table set.
+- Auth users = 0; Storage objects = 0; no content seed/data copied.
+- Migration recorded in Staging migration history.
+
+Security linter initially reported mutable search_path for `public.guard_vocabulary_publish`. Draft and Staging function were updated to set empty search_path, and security issue check rerun returned no findings. No Production changes were made.
+
+Remaining validation: real JWT/role RLS tests (learner/editor/admin/superadmin), cross-user isolation, Editor publish restrictions, Auth signup/login and app Preview integration. Staging schema bootstrap is complete; these tests are still gates before Preview configuration.
