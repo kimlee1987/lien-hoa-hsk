@@ -106,4 +106,46 @@ INSERT INTO public.curriculum_versions(id,status) VALUES
  ('90000000-0000-0000-0000-000000000004','draft');
 GRANT SELECT ON public.hanzi_radicals,public.hanzi_character_catalog,public.hanzi_vocabulary_character_map TO anon,authenticated;
 GRANT INSERT,UPDATE,DELETE ON public.hanzi_radicals,public.hanzi_character_catalog,public.hanzi_vocabulary_character_map TO authenticated;
+
+-- M31.4.13 disposable grant-matrix tables and minimal RLS role policy fixtures.
+CREATE TABLE public.exam_attempts(id uuid primary key default gen_random_uuid(), user_id uuid not null);
+CREATE TABLE public.hanzi_writing_sessions(id uuid primary key default gen_random_uuid(), user_id uuid not null);
+CREATE TABLE public.lesson_progress(id uuid primary key default gen_random_uuid(), user_id uuid not null);
+CREATE TABLE public.subscription_events(id uuid primary key default gen_random_uuid(), user_id uuid not null);
+CREATE TABLE public.user_profiles(user_id uuid primary key);
+-- user_roles exists above for role fixtures; add RLS for matrix scope.
+CREATE TABLE public.user_subscriptions(id uuid primary key default gen_random_uuid(), user_id uuid not null);
+CREATE TABLE public.vocabulary_review_state(id uuid primary key default gen_random_uuid(), user_id uuid not null);
+ALTER TABLE public.user_roles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.exam_attempts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.hanzi_writing_sessions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.lesson_progress ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.subscription_events ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.user_profiles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.user_subscriptions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.vocabulary_review_state ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "ci exam own select" ON public.exam_attempts FOR SELECT TO authenticated USING(user_id=(SELECT auth.uid()));
+CREATE POLICY "ci exam own insert" ON public.exam_attempts FOR INSERT TO authenticated WITH CHECK(user_id=(SELECT auth.uid()));
+CREATE POLICY "ci exam own update" ON public.exam_attempts FOR UPDATE TO authenticated USING(user_id=(SELECT auth.uid())) WITH CHECK(user_id=(SELECT auth.uid()));
+CREATE POLICY "ci writing own select" ON public.hanzi_writing_sessions FOR SELECT TO authenticated USING(user_id=(SELECT auth.uid()));
+CREATE POLICY "ci writing own insert" ON public.hanzi_writing_sessions FOR INSERT TO authenticated WITH CHECK(user_id=(SELECT auth.uid()));
+CREATE POLICY "ci progress own select" ON public.lesson_progress FOR SELECT TO authenticated USING(user_id=(SELECT auth.uid()));
+CREATE POLICY "ci progress own insert" ON public.lesson_progress FOR INSERT TO authenticated WITH CHECK(user_id=(SELECT auth.uid()));
+CREATE POLICY "ci progress own update" ON public.lesson_progress FOR UPDATE TO authenticated USING(user_id=(SELECT auth.uid())) WITH CHECK(user_id=(SELECT auth.uid()));
+CREATE POLICY "ci events own select" ON public.subscription_events FOR SELECT TO authenticated USING(user_id=(SELECT auth.uid()));
+CREATE POLICY "ci profile own select" ON public.user_profiles FOR SELECT TO authenticated USING(user_id=(SELECT auth.uid()));
+CREATE POLICY "ci profile own insert" ON public.user_profiles FOR INSERT TO authenticated WITH CHECK(user_id=(SELECT auth.uid()));
+CREATE POLICY "ci profile own update" ON public.user_profiles FOR UPDATE TO authenticated USING(user_id=(SELECT auth.uid())) WITH CHECK(user_id=(SELECT auth.uid()));
+CREATE POLICY "ci roles own select" ON public.user_roles FOR SELECT TO authenticated USING(user_id=(SELECT auth.uid()));
+CREATE POLICY "ci roles superadmin insert" ON public.user_roles FOR INSERT TO authenticated WITH CHECK(private.is_superadmin());
+CREATE POLICY "ci roles superadmin delete" ON public.user_roles FOR DELETE TO authenticated USING(private.is_superadmin());
+CREATE POLICY "ci subscriptions own select" ON public.user_subscriptions FOR SELECT TO authenticated USING(user_id=(SELECT auth.uid()));
+CREATE POLICY "ci subscriptions superadmin insert" ON public.user_subscriptions FOR INSERT TO authenticated WITH CHECK(private.is_superadmin());
+CREATE POLICY "ci subscriptions superadmin update" ON public.user_subscriptions FOR UPDATE TO authenticated USING(private.is_superadmin()) WITH CHECK(private.is_superadmin());
+CREATE POLICY "ci review own select" ON public.vocabulary_review_state FOR SELECT TO authenticated USING(user_id=(SELECT auth.uid()));
+CREATE POLICY "ci review own insert" ON public.vocabulary_review_state FOR INSERT TO authenticated WITH CHECK(user_id=(SELECT auth.uid()));
+CREATE POLICY "ci review own update" ON public.vocabulary_review_state FOR UPDATE TO authenticated USING(user_id=(SELECT auth.uid())) WITH CHECK(user_id=(SELECT auth.uid()));
+GRANT SELECT,INSERT,UPDATE,DELETE ON public.exam_attempts,public.hanzi_writing_sessions,public.lesson_progress,public.subscription_events,public.user_profiles,public.user_roles,public.user_subscriptions,public.vocabulary_review_state TO authenticated;
+GRANT SELECT,INSERT,UPDATE,DELETE ON public.exam_attempts,public.hanzi_writing_sessions,public.lesson_progress,public.subscription_events,public.user_profiles,public.user_roles,public.user_subscriptions,public.vocabulary_review_state TO anon;
+
 COMMIT;
