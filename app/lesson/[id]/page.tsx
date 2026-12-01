@@ -2,7 +2,8 @@
 import {useEffect,useState} from "react";
 import {useParams} from "next/navigation";
 import Link from "next/link";
-import Sidebar from "@/components/Sidebar";\nimport ActivityRenderer, { type LessonActivity } from "@/components/ActivityRenderer";
+import Sidebar from "@/components/Sidebar";
+import ActivityRenderer, { type LessonActivity } from "@/components/ActivityRenderer";
 import {createClient} from "@/lib/supabase/client";
 type Lesson={id:string;title:string;description:string|null;duration_minutes:number;content:Record<string,unknown>;unit_id:string};
 type Entry={zh:string;pinyin?:string;vi?:string};
