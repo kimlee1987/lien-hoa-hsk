@@ -3,7 +3,7 @@ import {useEffect,useState} from "react";
 import Link from "next/link";
 import Sidebar from "@/components/Sidebar";
 import {createClient} from "@/lib/supabase/client";
-import {GraduationCap,BookOpen,ArrowRight,Layers3} from "lucide-react";
+import {GraduationCap,ArrowRight,Layers3} from "lucide-react";
 type Level={id:string;level:number;title:string;description:string|null;is_published:boolean};
 type Unit={id:string;hsk_level_id:string;title:string;description:string|null;is_published:boolean;sort_order:number};
 export default function Roadmap(){const [levels,setLevels]=useState<Level[]>([]);const [units,setUnits]=useState<Unit[]>([]);const [loading,setLoading]=useState(true);const [error,setError]=useState("");useEffect(()=>{let active=true;async function load(){try{const sb=createClient();const [a,b]=await Promise.all([sb.from("hsk_levels").select("id,level,title,description,is_published").order("level"),sb.from("units").select("id,hsk_level_id,title,description,is_published,sort_order").order("sort_order")]);if(a.error)throw a.error;if(b.error)throw b.error;if(active){const fallback=Array.from({length:9},(_,i)=>({id:"fallback-"+(i+1),level:i+1,title:"HSK "+(i+1),description:"Cấp độ "+(i+1)+" · Nội dung đang biên soạn.",is_published:false}));const live=a.data||[];setLevels(fallback.map(f=>live.find(row=>row.level===f.level)||f));setUnits(b.data||[])}}catch(e){if(active)setError(e instanceof Error?e.message:"Không tải được lộ trình")}finally{if(active)setLoading(false)}}void load();return()=>{active=false}},[]);
