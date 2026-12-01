@@ -63,3 +63,6 @@ Observed operations:
 ## Grants draft added
 - `grants-least-privilege-draft.sql` revokes broad table grants from `anon`/`authenticated` in Staging, then proposes public catalog SELECT, own-row learner DML, CMS DML constrained by RLS, and privileged role/subscription access constrained by policies.
 - This is an unexecuted proposal. Review schema USAGE, function ACLs, trigger execution, default privileges, and any PUBLIC grants on a disposable database before applying. No service-role grants are included.
+
+## Audit privacy improvement in Staging draft
+- The trigger function draft now records only subscription plan/status/start/end dates in OLD/NEW details and omits provider_reference and full-row JSON. This is a proposed Staging-only minimization and has not been tested; trigger function SQL and owner privileges still require validation.
