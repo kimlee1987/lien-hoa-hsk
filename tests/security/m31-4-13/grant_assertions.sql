@@ -56,7 +56,7 @@ BEGIN
  IF has_table_privilege('authenticated','public.vocabulary','TRUNCATE') OR has_table_privilege('authenticated','public.vocabulary','TRIGGER') OR has_table_privilege('authenticated','public.vocabulary','REFERENCES') THEN RAISE EXCEPTION 'Authenticated excessive privilege on vocabulary'; END IF;
  IF has_table_privilege('anon','public.vocabulary_review_state','TRUNCATE') OR has_table_privilege('anon','public.vocabulary_review_state','TRIGGER') OR has_table_privilege('anon','public.vocabulary_review_state','REFERENCES') THEN RAISE EXCEPTION 'Anon excessive privilege on vocabulary_review_state'; END IF;
  IF has_table_privilege('authenticated','public.vocabulary_review_state','TRUNCATE') OR has_table_privilege('authenticated','public.vocabulary_review_state','TRIGGER') OR has_table_privilege('authenticated','public.vocabulary_review_state','REFERENCES') THEN RAISE EXCEPTION 'Authenticated excessive privilege on vocabulary_review_state'; END IF;
-END $;
+END $$;
 
 -- Exact target matrix: content tables and Hanzi tables.
 DO $$
