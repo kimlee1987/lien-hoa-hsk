@@ -49,3 +49,10 @@ Observed operations:
 - No `psql`, `pg_format`, Docker, or Python `pglast` parser is available in the current execution environment. Node is available, but no PostgreSQL parser package was preinstalled. Therefore PostgreSQL syntax validation is NOT PASS; the DDL and policies remain unvalidated.
 - Read-only verification script added at `docs/staging-bootstrap/verify-staging-metadata.sql`. It checks table/RLS metadata, policies, function security settings, required extensions and grants after bootstrap; it does not inspect learner rows.
 - Do not execute bootstrap until a parser or disposable PostgreSQL/Supabase environment validates all SQL. The Staging connector access-denial prevents direct validation here.
+
+## RLS manual review — identified policy design questions
+- The export contains 71 policies across all 18 tables (confirmed by counting CREATE POLICY statements).
+- CMS policies generally restrict publishing to admin, but `curriculum_versions` insert/update policies allow both admin and editor and do not constrain `status`. This may allow an Editor to set a curriculum version to `published`. The draft must be adjusted or explicitly approved before staging bootstrap.
+- `user_roles` policies: authenticated users can read their own roles; superadmins can read all, insert roles, and delete non-superadmin roles but cannot delete their own role through that policy. This still needs negative tests and a trusted bootstrap path for the first superadmin (never allow self-escalation).
+- `hanzi_character_catalog`, `hanzi_radicals`, and character-map editing allow editor/admin changes; review whether editors should be able to delete and whether catalog metadata needs draft/review/publish states before productionizing.
+- These are manual review findings only; policies have not been run or tested against a disposable database.
