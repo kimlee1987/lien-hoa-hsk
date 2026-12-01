@@ -1,7 +1,7 @@
 -- M31.4.4 disposable PostgreSQL harness setup
 -- ONLY for a disposable database. Do not point at production.
 BEGIN;
-CREATE ROLE authenticated NOLOGIN;
+CREATE ROLE authenticated LOGIN PASSWORD 'harness_role_password';
 CREATE ROLE anon NOLOGIN;
 CREATE SCHEMA auth;
 CREATE SCHEMA private;
