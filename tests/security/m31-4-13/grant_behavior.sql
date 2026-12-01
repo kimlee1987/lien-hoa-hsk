@@ -53,4 +53,4 @@ DO $$ BEGIN
  IF has_table_privilege('anon','public.user_roles','SELECT') OR has_table_privilege('anon','public.user_roles','INSERT') OR has_table_privilege('anon','public.user_roles','UPDATE') OR has_table_privilege('anon','public.user_roles','DELETE') THEN RAISE EXCEPTION 'Anon private table privilege remains: user_roles'; END IF;
  IF has_table_privilege('anon','public.user_subscriptions','SELECT') OR has_table_privilege('anon','public.user_subscriptions','INSERT') OR has_table_privilege('anon','public.user_subscriptions','UPDATE') OR has_table_privilege('anon','public.user_subscriptions','DELETE') THEN RAISE EXCEPTION 'Anon private table privilege remains: user_subscriptions'; END IF;
  IF has_table_privilege('anon','public.vocabulary_review_state','SELECT') OR has_table_privilege('anon','public.vocabulary_review_state','INSERT') OR has_table_privilege('anon','public.vocabulary_review_state','UPDATE') OR has_table_privilege('anon','public.vocabulary_review_state','DELETE') THEN RAISE EXCEPTION 'Anon private table privilege remains: vocabulary_review_state'; END IF;
-END $;
+END $$;
