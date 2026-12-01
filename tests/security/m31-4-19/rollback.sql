@@ -39,3 +39,6 @@ BEGIN
   RETURN NEW;
 END;
 $function$;
+
+-- Restore observed M31.4.18 EXECUTE ACL for the vocabulary guard.
+GRANT EXECUTE ON FUNCTION public.guard_vocabulary_publish() TO PUBLIC, anon, authenticated, service_role;
