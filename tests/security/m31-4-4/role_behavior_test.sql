@@ -7,18 +7,19 @@ INSERT INTO public.user_roles(user_id,role) VALUES
 SET ROLE authenticated;
 -- Editor can insert Draft, but cannot publish on insert or update.
 SELECT set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000001',false);
+DO $$ BEGIN RAISE NOTICE 'diagnostic current_user=%, auth_uid=%, editor_role_exists=%', current_user, auth.uid(), EXISTS(SELECT 1 FROM public.user_roles WHERE user_id=auth.uid() AND role='editor'); END $$;
 INSERT INTO public.vocabulary(id,is_published) VALUES ('20000000-0000-0000-0000-000000000001',false);
-DO $$ BEGIN
+DO $$ DECLARE denied boolean:=false; BEGIN
   BEGIN
     INSERT INTO public.vocabulary(id,is_published) VALUES ('20000000-0000-0000-0000-000000000002',true);
-    RAISE EXCEPTION 'FAIL: editor inserted published row';
-  EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+  IF NOT denied THEN RAISE EXCEPTION 'FAIL: editor inserted published row'; END IF;
 END $$;
-DO $$ BEGIN
+DO $$ DECLARE denied boolean:=false; BEGIN
   BEGIN
     UPDATE public.vocabulary SET is_published=true WHERE id='20000000-0000-0000-0000-000000000001';
-    RAISE EXCEPTION 'FAIL: editor published draft';
-  EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+  IF NOT denied THEN RAISE EXCEPTION 'FAIL: editor published draft'; END IF;
 END $$;
 DO $$ BEGIN
   DELETE FROM public.vocabulary WHERE id='20000000-0000-0000-0000-000000000001';
@@ -26,11 +27,11 @@ DO $$ BEGIN
 END $$;
 -- Editor can insert Draft curriculum version, not non-Draft.
 INSERT INTO public.curriculum_versions(id,status) VALUES ('30000000-0000-0000-0000-000000000001','draft');
-DO $$ BEGIN
+DO $$ DECLARE denied boolean:=false; BEGIN
   BEGIN
     INSERT INTO public.curriculum_versions(id,status) VALUES ('30000000-0000-0000-0000-000000000002','published');
-    RAISE EXCEPTION 'FAIL: editor inserted published curriculum';
-  EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+  IF NOT denied THEN RAISE EXCEPTION 'FAIL: editor inserted published curriculum'; END IF;
 END $$;
 -- Editor allowed to add Hanzi catalog but not delete.
 INSERT INTO public.hanzi_character_catalog(id) VALUES ('40000000-0000-0000-0000-000000000001');
