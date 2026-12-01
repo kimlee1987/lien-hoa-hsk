@@ -19,3 +19,6 @@ Run only in a throwaway PostgreSQL database or isolated Supabase development bra
 - The stub schema omits project-specific triggers, grants, constraints, existing policies and helper dependencies.
 - It is not a substitute for testing on a full isolated Supabase branch.
 - Runtime SQL syntax, execution, RLS behavior and repeat-run idempotency remain unverified until run.
+
+## M31.4.6 CI status note
+The disposable PostgreSQL CI has been extended with the test-only policy mirror, a second-run idempotency check, and Editor/Admin/SuperAdmin behavior assertions. Do not interpret these mirror tests as validation of the exact reviewed migration SQL; that artifact must be transferred unchanged and tested separately.
