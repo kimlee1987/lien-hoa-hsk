@@ -71,6 +71,10 @@ Content remains a learning prototype. Sample content is not a fully reviewed cur
 
 - At the time of this implementation, Supabase has **0 published vocabulary rows**, so the vocabulary connection is wired but will display the six sample catalog characters until the HSK vocabulary import is completed.
 
+## Grammar data-load fallback (2026-12-01)
+- Grammar page now explicitly reports when Supabase data cannot be fetched, while retaining clearly labeled sample content; it does not expose raw errors or mark samples as published.
+- This UX-only change does not modify database schema or publication state.
+
 ## Four-skills hub update (2026-11-30)
 - The /skills page now presents Listening, Speaking, Reading, and Writing as responsive cards with explicit development status and links to existing vocabulary, grammar, and writing tools.
 - Writing links to the existing writing prototype. Listening, speaking, and reading cards are navigational starters, not completed exercises; speech scoring and reviewed skill content are not implemented.
