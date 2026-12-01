@@ -307,4 +307,4 @@ CREATE INDEX idx_vocabulary_curriculum_version_id ON public.vocabulary USING btr
 CREATE INDEX idx_review_due ON public.vocabulary_review_state USING btree (user_id, due_at)
 CREATE INDEX idx_vocabulary_review_state_vocabulary_id ON public.vocabulary_review_state USING btree (vocabulary_id)
 
-commit;
+-- Unique partial indexes (not represented as table constraints).\nCREATE UNIQUE INDEX user_subscriptions_one_active_per_user_idx ON public.user_subscriptions USING btree (user_id) WHERE (status = 'active'::text);\nCREATE UNIQUE INDEX vocabulary_source_note_id_unique ON public.vocabulary USING btree (source_note_id) WHERE (source_note_id IS NOT NULL);\n\ncommit;
