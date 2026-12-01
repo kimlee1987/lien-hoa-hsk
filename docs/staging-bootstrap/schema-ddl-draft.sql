@@ -286,25 +286,29 @@ alter table public.vocabulary_review_state add constraint vocabulary_review_stat
 alter table public.vocabulary_review_state add constraint vocabulary_review_state_vocabulary_id_fkey FOREIGN KEY (vocabulary_id) REFERENCES vocabulary(id) ON DELETE CASCADE;;
 
 -- Non-primary, non-unique indexes from Production catalog.
-CREATE INDEX idx_exam_user_time ON public.exam_attempts USING btree (user_id, started_at DESC)
-CREATE INDEX idx_grammar_points_lesson_id ON public.grammar_points USING btree (lesson_id)
-CREATE INDEX hanzi_catalog_radical_idx ON public.hanzi_character_catalog USING btree (radical)
-CREATE INDEX hanzi_vocab_map_character_idx ON public.hanzi_vocabulary_character_map USING btree ("character")
-CREATE INDEX hanzi_sessions_vocabulary_id_idx ON public.hanzi_writing_sessions USING btree (vocabulary_id)
-CREATE INDEX hanzi_writing_sessions_character_idx ON public.hanzi_writing_sessions USING btree ("character")
-CREATE INDEX hanzi_writing_sessions_user_created_idx ON public.hanzi_writing_sessions USING btree (user_id, created_at DESC)
-CREATE INDEX idx_hsk_levels_curriculum_version_id ON public.hsk_levels USING btree (curriculum_version_id)
-CREATE INDEX idx_lesson_activities_lesson_id ON public.lesson_activities USING btree (lesson_id)
-CREATE INDEX idx_lesson_progress_lesson_id ON public.lesson_progress USING btree (lesson_id)
-CREATE INDEX idx_progress_user ON public.lesson_progress USING btree (user_id)
-CREATE INDEX idx_lessons_unit_sort ON public.lessons USING btree (unit_id, sort_order)
-CREATE INDEX idx_units_hsk_level_id ON public.units USING btree (hsk_level_id)
-CREATE INDEX idx_user_subscriptions_user_id ON public.user_subscriptions USING btree (user_id)
-CREATE INDEX user_subscriptions_expiry_idx ON public.user_subscriptions USING btree (ends_at) WHERE (status = ANY (ARRAY['active'::text, 'pending'::text]))
-CREATE INDEX user_subscriptions_user_status_idx ON public.user_subscriptions USING btree (user_id, status)
-CREATE INDEX idx_vocab_level_hanzi ON public.vocabulary USING btree (hsk_level, hanzi)
-CREATE INDEX idx_vocabulary_curriculum_version_id ON public.vocabulary USING btree (curriculum_version_id)
-CREATE INDEX idx_review_due ON public.vocabulary_review_state USING btree (user_id, due_at)
-CREATE INDEX idx_vocabulary_review_state_vocabulary_id ON public.vocabulary_review_state USING btree (vocabulary_id)
+CREATE INDEX idx_exam_user_time ON public.exam_attempts USING btree (user_id, started_at DESC);
+CREATE INDEX idx_grammar_points_lesson_id ON public.grammar_points USING btree (lesson_id);
+CREATE INDEX hanzi_catalog_radical_idx ON public.hanzi_character_catalog USING btree (radical);
+CREATE INDEX hanzi_vocab_map_character_idx ON public.hanzi_vocabulary_character_map USING btree ("character");
+CREATE INDEX hanzi_sessions_vocabulary_id_idx ON public.hanzi_writing_sessions USING btree (vocabulary_id);
+CREATE INDEX hanzi_writing_sessions_character_idx ON public.hanzi_writing_sessions USING btree ("character");
+CREATE INDEX hanzi_writing_sessions_user_created_idx ON public.hanzi_writing_sessions USING btree (user_id, created_at DESC);
+CREATE INDEX idx_hsk_levels_curriculum_version_id ON public.hsk_levels USING btree (curriculum_version_id);
+CREATE INDEX idx_lesson_activities_lesson_id ON public.lesson_activities USING btree (lesson_id);
+CREATE INDEX idx_lesson_progress_lesson_id ON public.lesson_progress USING btree (lesson_id);
+CREATE INDEX idx_progress_user ON public.lesson_progress USING btree (user_id);
+CREATE INDEX idx_lessons_unit_sort ON public.lessons USING btree (unit_id, sort_order);
+CREATE INDEX idx_units_hsk_level_id ON public.units USING btree (hsk_level_id);
+CREATE INDEX idx_user_subscriptions_user_id ON public.user_subscriptions USING btree (user_id);
+CREATE INDEX user_subscriptions_expiry_idx ON public.user_subscriptions USING btree (ends_at) WHERE (status = ANY (ARRAY['active'::text, 'pending'::text]));
+CREATE INDEX user_subscriptions_user_status_idx ON public.user_subscriptions USING btree (user_id, status);
+CREATE INDEX idx_vocab_level_hanzi ON public.vocabulary USING btree (hsk_level, hanzi);
+CREATE INDEX idx_vocabulary_curriculum_version_id ON public.vocabulary USING btree (curriculum_version_id);
+CREATE INDEX idx_review_due ON public.vocabulary_review_state USING btree (user_id, due_at);
+CREATE INDEX idx_vocabulary_review_state_vocabulary_id ON public.vocabulary_review_state USING btree (vocabulary_id);
 
--- Unique partial indexes (not represented as table constraints).\nCREATE UNIQUE INDEX user_subscriptions_one_active_per_user_idx ON public.user_subscriptions USING btree (user_id) WHERE (status = 'active'::text);\nCREATE UNIQUE INDEX vocabulary_source_note_id_unique ON public.vocabulary USING btree (source_note_id) WHERE (source_note_id IS NOT NULL);\n\ncommit;
+-- Unique partial indexes (not represented as table constraints).
+CREATE UNIQUE INDEX user_subscriptions_one_active_per_user_idx ON public.user_subscriptions USING btree (user_id) WHERE (status = 'active'::text);
+CREATE UNIQUE INDEX vocabulary_source_note_id_unique ON public.vocabulary USING btree (source_note_id) WHERE (source_note_id IS NOT NULL);
+
+commit;
