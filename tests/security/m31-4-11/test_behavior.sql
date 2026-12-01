@@ -1,0 +1,43 @@
+-- Behavior checks executed in disposable PostgreSQL CI only.
+\set ON_ERROR_STOP on
+-- Seed representative Hanzi rows and vocabulary-map row.
+INSERT INTO public.hanzi_radicals(radical,radical_name_vi,meaning_vi) VALUES ('CI-R','test','test');
+INSERT INTO public.hanzi_character_catalog(character,pinyin,meaning_vi,radical) VALUES ('测','cè','test','CI-R');
+INSERT INTO public.hanzi_vocabulary_character_map(vocabulary_id,character,character_position)
+VALUES ('90000000-0000-0000-0000-000000000001','测',0);
+
+-- Editor must be denied deletes on all 3 targets (RLS-filtered 0 rows).
+SET ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000001',false);
+DELETE FROM public.hanzi_radicals WHERE radical='CI-R';
+DELETE FROM public.hanzi_character_catalog WHERE character='测';
+DELETE FROM public.hanzi_vocabulary_character_map WHERE character='测';
+RESET ROLE;
+DO $$ BEGIN
+ IF NOT EXISTS(SELECT 1 FROM public.hanzi_radicals WHERE radical='CI-R') THEN RAISE EXCEPTION 'Editor deleted radical'; END IF;
+ IF NOT EXISTS(SELECT 1 FROM public.hanzi_character_catalog WHERE character='测') THEN RAISE EXCEPTION 'Editor deleted catalog entry'; END IF;
+ IF NOT EXISTS(SELECT 1 FROM public.hanzi_vocabulary_character_map WHERE character='测') THEN RAISE EXCEPTION 'Editor deleted map entry'; END IF;
+END $$;
+
+-- Admin DELETE allowed for radical.
+SET ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000002',false);
+DELETE FROM public.hanzi_radicals WHERE radical='CI-R';
+RESET ROLE;
+DO $$ BEGIN IF EXISTS(SELECT 1 FROM public.hanzi_radicals WHERE radical='CI-R') THEN RAISE EXCEPTION 'Admin delete denied'; END IF; END $$;
+
+-- SuperAdmin DELETE allowed for catalog and mapping. Use FK cascade on map character.
+SET ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000003',false);
+DELETE FROM public.hanzi_character_catalog WHERE character='测';
+RESET ROLE;
+DO $$ BEGIN
+ IF EXISTS(SELECT 1 FROM public.hanzi_character_catalog WHERE character='测') THEN RAISE EXCEPTION 'SuperAdmin catalog delete denied'; END IF;
+ IF EXISTS(SELECT 1 FROM public.hanzi_vocabulary_character_map WHERE character='测') THEN RAISE EXCEPTION 'SuperAdmin map cascade/delete denied'; END IF;
+END $$;
+
+-- Anonymous Published-only SELECT baseline remains.
+SET ROLE anon;
+SELECT count(*) FROM public.vocabulary WHERE is_published=true;
+SELECT count(*) FROM public.vocabulary WHERE is_published=false;
+RESET ROLE;
