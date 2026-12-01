@@ -1,0 +1,63 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { hasSubscriptionExemptRole, isSubscriptionActive } from "../lib/subscription-access.js";
+
+const now = new Date("2026-12-01T12:00:00.000Z");
+
+test("anonymous/no subscription is denied", () => {
+  assert.equal(isSubscriptionActive(null, now), false);
+});
+
+test("active subscription within its validity window is allowed", () => {
+  assert.equal(isSubscriptionActive({
+    status: "active",
+    starts_at: "2026-12-01T11:00:00.000Z",
+    ends_at: "2027-01-01T00:00:00.000Z",
+  }, now), true);
+});
+
+test("subscription with no end date remains active when started", () => {
+  assert.equal(isSubscriptionActive({
+    status: "active",
+    starts_at: "2026-11-30T00:00:00.000Z",
+    ends_at: null,
+  }, now), true);
+});
+
+test("future-start subscription is denied", () => {
+  assert.equal(isSubscriptionActive({
+    status: "active",
+    starts_at: "2026-12-02T00:00:00.000Z",
+    ends_at: null,
+  }, now), false);
+});
+
+test("expired subscription is denied", () => {
+  assert.equal(isSubscriptionActive({
+    status: "active",
+    starts_at: "2026-11-01T00:00:00.000Z",
+    ends_at: "2026-12-01T11:59:59.999Z",
+  }, now), false);
+});
+
+test("suspended, cancelled, or inactive status is denied", () => {
+  for (const status of ["suspended", "cancelled", "inactive", "pending"]) {
+    assert.equal(isSubscriptionActive({ status, starts_at: null, ends_at: null }, now), false, status);
+  }
+});
+
+test("malformed validity dates fail closed", () => {
+  assert.equal(isSubscriptionActive({ status: "active", starts_at: "bad-date", ends_at: null }, now), false);
+  assert.equal(isSubscriptionActive({ status: "active", starts_at: null, ends_at: "bad-date" }, now), false);
+});
+
+test("admin, editor, and superadmin roles bypass learner subscription", () => {
+  for (const role of ["admin", "editor", "superadmin"]) {
+    assert.equal(hasSubscriptionExemptRole([role]), true, role);
+  }
+});
+
+test("ordinary learner role does not bypass subscription", () => {
+  assert.equal(hasSubscriptionExemptRole(["learner"]), false);
+  assert.equal(hasSubscriptionExemptRole([]), false);
+});
