@@ -59,3 +59,7 @@ Observed operations:
 
 ## Proposed Staging-only policy correction made in draft
 - The `curriculum_versions` INSERT and UPDATE policies in `rls-policy-draft.sql` are now tightened: Editor may write only rows whose status is `draft`; Admin may publish. This is a proposed Staging baseline and intentionally differs from the extracted Production policy behavior. It has not been SQL-parser validated or tested.
+
+## Grants draft added
+- `grants-least-privilege-draft.sql` revokes broad table grants from `anon`/`authenticated` in Staging, then proposes public catalog SELECT, own-row learner DML, CMS DML constrained by RLS, and privileged role/subscription access constrained by policies.
+- This is an unexecuted proposal. Review schema USAGE, function ACLs, trigger execution, default privileges, and any PUBLIC grants on a disposable database before applying. No service-role grants are included.
