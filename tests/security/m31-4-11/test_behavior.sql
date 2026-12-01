@@ -28,7 +28,7 @@ RESET ROLE;
 DO $ BEGIN
  IF EXISTS(SELECT 1 FROM public.hanzi_radicals WHERE radical='CI-ADMIN') THEN RAISE EXCEPTION 'Admin radical delete denied'; END IF;
  IF EXISTS(SELECT 1 FROM public.hanzi_vocabulary_character_map WHERE character='验') THEN RAISE EXCEPTION 'Admin map delete denied'; END IF;
-END $;
+END $$;
 
 -- SuperAdmin DELETE allowed for catalog. Character-map row for that character is removed by the FK cascade.
 SET ROLE authenticated;
@@ -46,5 +46,5 @@ DO $ DECLARE published_count integer; draft_count integer; BEGIN
  SELECT count(*) INTO published_count FROM public.vocabulary WHERE is_published=true;
  SELECT count(*) INTO draft_count FROM public.vocabulary WHERE is_published=false;
  IF published_count <> 1 OR draft_count <> 0 THEN RAISE EXCEPTION 'Anon visibility expected published=1,draft=0 but got %, %',published_count,draft_count; END IF;
-END $;
+END $$;
 RESET ROLE;
