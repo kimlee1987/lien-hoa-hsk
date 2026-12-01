@@ -52,7 +52,15 @@ jobs:
         env:
           PGPASSWORD: test_only_password
         run: psql -h 127.0.0.1 -U postgres -d rls_harness -v ON_ERROR_STOP=1 -f tests/security/m31-4-4/m31-4-2_review_migration_exact.sql
+      - name: Assert post-migration policy compatibility
+        env:
+          PGPASSWORD: test_only_password
+        run: psql -h 127.0.0.1 -U postgres -d rls_harness -v ON_ERROR_STOP=1 -f tests/security/m31-4-4/compatibility_post_migration.sql
       - name: Test Editor/Admin/SuperAdmin RLS behavior on exact migration
         env:
           PGPASSWORD: harness_role_password
         run: psql -h 127.0.0.1 -U authenticated -d rls_harness -v ON_ERROR_STOP=1 -f tests/security/m31-4-4/role_behavior_test.sql
+      - name: Test anon published-only read boundary
+        env:
+          PGPASSWORD: anon_harness_password
+        run: psql -h 127.0.0.1 -U anon -d rls_harness -v ON_ERROR_STOP=1 -f tests/security/m31-4-4/anon_visibility_test.sql
