@@ -61,8 +61,8 @@ END;
 $function$
 
 
-CREATE TRIGGER subscription_change_audit AFTER INSERT OR UPDATE ON user_subscriptions FOR EACH ROW EXECUTE FUNCTION private.audit_subscription_change()
+CREATE TRIGGER subscription_change_audit AFTER INSERT OR UPDATE ON user_subscriptions FOR EACH ROW EXECUTE FUNCTION private.audit_subscription_change();
 
-CREATE TRIGGER vocabulary_publish_guard BEFORE UPDATE OF is_published ON vocabulary FOR EACH ROW EXECUTE FUNCTION guard_vocabulary_publish()
+CREATE TRIGGER vocabulary_publish_guard BEFORE UPDATE OF is_published ON vocabulary FOR EACH ROW EXECUTE FUNCTION guard_vocabulary_publish();
 
 -- Do not apply until reviewed and combined with schema, policy, grants and dependencies.
