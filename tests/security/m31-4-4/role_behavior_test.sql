@@ -1,9 +1,5 @@
--- M31.4.6 role behavior tests, against the TEST-ONLY policy mirror.
-INSERT INTO public.user_roles(user_id,role) VALUES
- ('10000000-0000-0000-0000-000000000001','editor'),
- ('10000000-0000-0000-0000-000000000002','admin'),
- ('10000000-0000-0000-0000-000000000003','superadmin');
-
+-- M31.4.6 role behavior tests, against the exact reviewed migration in a disposable DB.
+-- Role test rows are seeded by the postgres-only setup script before this login.
 -- Editor can insert Draft, but cannot publish on insert or update.
 SELECT set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000001',false);
 DO $$ BEGIN RAISE NOTICE 'diagnostic current_user=%, auth_uid=%, editor_role_exists=%', current_user, auth.uid(), EXISTS(SELECT 1 FROM public.user_roles WHERE user_id=auth.uid() AND role='editor'); END $$;
