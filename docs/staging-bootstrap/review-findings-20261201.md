@@ -56,3 +56,6 @@ Observed operations:
 - `user_roles` policies: authenticated users can read their own roles; superadmins can read all, insert roles, and delete non-superadmin roles but cannot delete their own role through that policy. This still needs negative tests and a trusted bootstrap path for the first superadmin (never allow self-escalation).
 - `hanzi_character_catalog`, `hanzi_radicals`, and character-map editing allow editor/admin changes; review whether editors should be able to delete and whether catalog metadata needs draft/review/publish states before productionizing.
 - These are manual review findings only; policies have not been run or tested against a disposable database.
+
+## Proposed Staging-only policy correction made in draft
+- The `curriculum_versions` INSERT and UPDATE policies in `rls-policy-draft.sql` are now tightened: Editor may write only rows whose status is `draft`; Admin may publish. This is a proposed Staging baseline and intentionally differs from the extracted Production policy behavior. It has not been SQL-parser validated or tested.
