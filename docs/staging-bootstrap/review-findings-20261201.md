@@ -1,0 +1,43 @@
+# Staging Bootstrap Review Findings — 2026-12-01
+
+## Status
+Review-only notes on the bootstrap draft in PR #5. No SQL was executed on Production or Staging. Staging is still reported empty by the owner-run SQL check. This document is not a migration or executable SQL.
+
+## Confirmed defects in the draft files
+- `schema-ddl-draft.sql`: index statements were missing semicolons, and the two unique partial-index statements were stored with literal escaped newlines. These syntax defects have been corrected in the draft file on this branch.
+- `functions-triggers-draft.sql`: both CREATE TRIGGER statements lacked terminating semicolons. Corrected in the draft file.
+- Draft remains unvalidated by PostgreSQL parser/runner. Do not execute yet.
+
+## Application access review (source inspected)
+The app uses only the public anon key through browser/server Supabase clients. There is no service-role client in the inspected client/server helpers.
+Observed operations:
+- Public catalog: SELECT published curriculum_versions, hsk_levels, units, lessons, lesson_activities, vocabulary, grammar_points; public read of hanzi_character_catalog and hanzi_radicals. Published-only filters are in the UI and must be enforced by RLS, not trusted as security.
+- Authenticated learner: SELECT/UPSERT user_profiles own row; SELECT/INSERT/UPDATE own lesson_progress; SELECT/INSERT/UPDATE own vocabulary_review_state; SELECT/INSERT/UPDATE own exam_attempts; INSERT/SELECT own hanzi_writing_sessions; SELECT own user_subscriptions and subscription_events.
+- CMS: SELECT/INSERT/UPDATE vocabulary and grammar_points; SELECT and UPDATE lessons; role lookup SELECT user_roles for current user. Admin course code currently only updates lessons. CMS writes are role/publish constrained by RLS.
+- Superadmin operations in this inspected UI are mostly placeholders; role provisioning should be privileged and must not be self-service.
+
+## Least-privilege grant plan (proposed; not finalized)
+- anon: SELECT only on public catalog tables (curriculum_versions, hsk_levels, units, lessons, lesson_activities, vocabulary, grammar_points, hanzi_character_catalog, hanzi_radicals, and character-map only if the public map RLS is retained). RLS must filter publication state and dependencies. No DML.
+- authenticated: SELECT on public catalog and own-row tables; narrowly scoped INSERT/UPDATE on learner-owned tables (user_profiles, lesson_progress, vocabulary_review_state, exam_attempts, hanzi_writing_sessions); role-appropriate DML for CMS tables only after policy review; SELECT on user_roles with own-role RLS; SELECT on subscription tables with own/superadmin RLS; UPDATE user_subscriptions only for authorized superadmin activation/renewal path. Avoid broad DELETE grants unless app features and policy tests require them.
+- service_role: no application-side usage found in inspected client/server helpers; do not expose or configure it in browser. Keep Supabase's server-side service-role use out of this baseline unless a separately reviewed server function needs it.
+- private schema: grant authenticated USAGE only if required by policy/function evaluation; function EXECUTE on private.is_superadmin only to authenticated where needed; keep audit trigger function inaccessible to client roles. Validate function grants and search_path before bootstrap.
+
+## Production catalog function privilege observations (read-only)
+- private.audit_subscription_change: SECURITY DEFINER, search_path pg_catalog,public; ACL only postgres execute.
+- private.is_superadmin: SECURITY DEFINER, empty search_path; authenticated has EXECUTE.
+- public.guard_vocabulary_publish: SECURITY INVOKER; EXECUTE granted to PUBLIC, anon, authenticated, service_role in current Production catalog.
+- Production schema ACLs, extensions, Auth/Storage dependencies, and full function body review remain outstanding.
+
+## Privacy/security blockers
+- Subscription audit currently serializes entire OLD/NEW subscription rows into details JSON. This can include provider_reference and other fields. For Staging, prefer a minimized audit payload (plan/status/dates/actor only; never provider credentials or payment tokens), after product requirements review.
+- Do not blindly copy Production broad table CRUD grants. RLS does not substitute for a least-privilege table grant matrix.
+- Policies need syntax/semantic validation and negative tests for anonymous, learner, editor, admin and superadmin.
+- Existing role bootstrap/admin provisioning must not allow a user to promote themselves.
+
+## Next safe sequence
+1. Validate corrected SQL with a PostgreSQL parser or disposable local Supabase/Postgres environment; do not use Production.
+2. Review policy definitions and required grants/schema ACLs, including SECURITY DEFINER/search_path and function execution.
+3. Add reviewed least-privilege grants and privacy-minimized audit function draft.
+4. Produce one ordered Staging-only bootstrap script and verification queries.
+5. Owner executes in Staging SQL Editor because connector access to the Staging project is denied; then verify catalog metadata.
+6. Only after Staging validation, configure Preview environment to Staging and run integration/security tests.
