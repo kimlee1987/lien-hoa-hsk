@@ -10,6 +10,10 @@ CREATE OR REPLACE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$
   SELECT NULLIF(current_setting('request.jwt.claim.sub', true), '')::uuid
 $$;
 CREATE TABLE public.user_roles(user_id uuid NOT NULL, role text);
+INSERT INTO public.user_roles(user_id,role) VALUES
+ ('10000000-0000-0000-0000-000000000001','editor'),
+ ('10000000-0000-0000-0000-000000000002','admin'),
+ ('10000000-0000-0000-0000-000000000003','superadmin');
 CREATE OR REPLACE FUNCTION private.is_superadmin() RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path='' AS $$
   SELECT EXISTS (SELECT 1 FROM public.user_roles ur WHERE ur.user_id=auth.uid() AND ur.role='superadmin')
 $$;
