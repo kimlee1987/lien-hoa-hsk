@@ -4,12 +4,34 @@
 
 create schema if not exists private;
 
+-- Staging privacy-minimized audit: intentionally does not log provider_reference or full row JSON.
 CREATE OR REPLACE FUNCTION private.audit_subscription_change()
  RETURNS trigger
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO 'pg_catalog', 'public'
 AS $function$
+begin
+  insert into public.subscription_events(subscription_id,user_id,actor_id,event_type,details)
+  values (
+    new.id,
+    new.user_id,
+    auth.uid(),
+    case when tg_op='INSERT' then 'created' else 'updated' end,
+    jsonb_build_object(
+      'old', case when tg_op='INSERT' then null else jsonb_build_object(
+        'plan_code', old.plan_code, 'status', old.status,
+        'starts_at', old.starts_at, 'ends_at', old.ends_at
+      ) end,
+      'new', jsonb_build_object(
+        'plan_code', new.plan_code, 'status', new.status,
+        'starts_at', new.starts_at, 'ends_at', new.ends_at
+      )
+    )
+  );
+  return new;
+end;
+$function$
 begin
   insert into public.subscription_events(subscription_id,user_id,actor_id,event_type,details)
   values (
