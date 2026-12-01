@@ -5,7 +5,7 @@ Review-only notes on the bootstrap draft in PR #5. No SQL was executed on Produc
 
 ## Confirmed defects in the draft files
 - `schema-ddl-draft.sql`: index statements were missing semicolons, and the two unique partial-index statements were stored with literal escaped newlines. These syntax defects have been corrected in the draft file on this branch.
-- `functions-triggers-draft.sql`: both CREATE TRIGGER statements lacked terminating semicolons. Corrected in the draft file.
+- `functions-triggers-draft.sql`: both CREATE TRIGGER statements lacked terminating semicolons. Corrected earlier. A further critical defect was found during follow-up inspection: the subscription audit function had a second, duplicated function body (including full-row JSON) appended after its first body, making the SQL malformed and reintroducing the privacy risk. The draft has now been replaced with one coherent INSERT/UPDATE-only privacy-minimized function body; still unvalidated.
 - Draft remains unvalidated by PostgreSQL parser/runner. Do not execute yet.
 
 ## Application access review (source inspected)
