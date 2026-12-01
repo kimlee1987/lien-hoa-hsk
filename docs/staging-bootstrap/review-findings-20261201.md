@@ -66,3 +66,13 @@ Observed operations:
 
 ## Audit privacy improvement in Staging draft
 - The trigger function draft now records only subscription plan/status/start/end dates in OLD/NEW details and omits provider_reference and full-row JSON. This is a proposed Staging-only minimization and has not been tested; trigger function SQL and owner privileges still require validation.
+
+
+## PostgreSQL 17 transaction smoke test — 2026-12-01
+
+- Connected to the actual `Lien Hoa HSK Staging` project (ref `nacgwurchpnqdjrnmbaj`).
+- Executed the combined bootstrap SQL (schema DDL, functions/triggers, RLS policies, least-privilege grants) inside a single transaction and explicitly rolled it back. No lasting database changes were intended or retained.
+- First attempt failed with PostgreSQL error `42830`: a foreign key was added before the referenced `lessons` table's primary key. This was a dependency-order issue, not a production change.
+- Corrected DDL constraint ordering: primary/unique constraints first, then CHECK constraints, then foreign keys; also cleaned duplicate terminators.
+- Second transaction smoke test completed without SQL errors and returned empty query results (normal for DDL); transaction rollback retained the empty Staging state.
+- This validates SQL parse/execution and dependencies within the tested transaction, not application-level RLS behavior. Authenticated role simulation, cross-user negative tests, and preview integration remain pending.
