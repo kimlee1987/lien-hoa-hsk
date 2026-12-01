@@ -22,7 +22,10 @@ Observed operations:
 - service_role: no application-side usage found in inspected client/server helpers; do not expose or configure it in browser. Keep Supabase's server-side service-role use out of this baseline unless a separately reviewed server function needs it.
 - private schema: grant authenticated USAGE only if required by policy/function evaluation; function EXECUTE on private.is_superadmin only to authenticated where needed; keep audit trigger function inaccessible to client roles. Validate function grants and search_path before bootstrap.
 
-## Production catalog function privilege observations (read-only)
+## Production catalog observations (read-only)
+- Confirmed installed extensions include `pgcrypto` (1.3) and `uuid-ossp` (1.1); the schema uses `gen_random_uuid()`.
+
+## Production function privilege observations (read-only)
 - private.audit_subscription_change: SECURITY DEFINER, search_path pg_catalog,public; ACL only postgres execute.
 - private.is_superadmin: SECURITY DEFINER, empty search_path; authenticated has EXECUTE.
 - public.guard_vocabulary_publish: SECURITY INVOKER; EXECUTE granted to PUBLIC, anon, authenticated, service_role in current Production catalog.
