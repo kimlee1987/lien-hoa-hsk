@@ -1,10 +1,10 @@
 -- DRAFT ONLY: Production function/trigger definitions, catalog-exported 2026-12-01.
 -- Review SECURITY DEFINER, search_path, grants, and trigger behavior before applying.
--- Not yet tested on Staging.
+-- Not tested on PostgreSQL; do not execute yet.
 
 create schema if not exists private;
 
--- Staging privacy-minimized audit: intentionally does not log provider_reference or full row JSON.
+-- Staging privacy-minimized audit. INSERT/UPDATE only; omits provider_reference/full row JSON.
 CREATE OR REPLACE FUNCTION private.audit_subscription_change()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -31,23 +31,7 @@ begin
   );
   return new;
 end;
-$function$
-begin
-  insert into public.subscription_events(subscription_id,user_id,actor_id,event_type,details)
-  values (
-    coalesce(new.id,old.id),
-    coalesce(new.user_id,old.user_id),
-    auth.uid(),
-    case when tg_op='INSERT' then 'created' else 'updated' end,
-    jsonb_build_object(
-      'old', case when tg_op='INSERT' then null else to_jsonb(old) end,
-      'new', case when tg_op='DELETE' then null else to_jsonb(new) end
-    )
-  );
-  return coalesce(new,old);
-end;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION private.is_superadmin()
  RETURNS boolean
@@ -59,8 +43,7 @@ AS $function$
     select 1 from public.user_roles
     where user_id=(select auth.uid()) and role='superadmin'
   );
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.guard_vocabulary_publish()
  RETURNS trigger
@@ -80,8 +63,7 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
-$function$
-
+$function$;
 
 CREATE TRIGGER subscription_change_audit AFTER INSERT OR UPDATE ON user_subscriptions FOR EACH ROW EXECUTE FUNCTION private.audit_subscription_change();
 
