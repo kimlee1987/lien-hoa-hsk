@@ -1,7 +1,7 @@
 "use client";
 import {useEffect,useState} from "react";
 import {createClient} from "@/lib/supabase/client";
-import {ShieldCheck,UserPlus,Users,RefreshCw,Trash2,KeyRound,AlertTriangle} from "lucide-react";
+import {ShieldCheck,UserPlus,Users,RefreshCw,Trash2,AlertTriangle} from "lucide-react";
 type RoleRow={user_id:string;role:string;created_at:string};
 const choices=["admin","editor","teacher","superadmin"];
 const roleStyle=(r:string)=>r==="superadmin"?"bg-violet-50 text-violet-700 border-violet-100":r==="admin"?"bg-rose-50 text-rose-700 border-rose-100":r==="editor"?"bg-blue-50 text-blue-700 border-blue-100":"bg-slate-100 text-slate-600 border-slate-200";
