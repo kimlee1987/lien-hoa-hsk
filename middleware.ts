@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { hasSubscriptionExemptRole, isSubscriptionActive } from "./lib/subscription-access.js";
 
 const protectedLearningRoutes = [
   "/roadmap",
@@ -62,12 +63,12 @@ export async function middleware(request: NextRequest) {
     .select("role")
     .eq("user_id", user.id)
     .in("role", ["admin", "editor", "superadmin"]);
-  if (!roleError && roleRows?.length) return response;
+  if (!roleError && hasSubscriptionExemptRole(roleRows?.map((row) => row.role ?? "") ?? [])) return response;
 
   const now = new Date().toISOString();
   const { data: activeSubscription, error: subscriptionError } = await supabase
     .from("user_subscriptions")
-    .select("id")
+    .select("id, status, starts_at, ends_at")
     .eq("user_id", user.id)
     .eq("status", "active")
     .lte("starts_at", now)
@@ -75,7 +76,7 @@ export async function middleware(request: NextRequest) {
     .limit(1)
     .maybeSingle();
 
-  if (subscriptionError || !activeSubscription) {
+  if (subscriptionError || !isSubscriptionActive(activeSubscription, new Date())) {
     const destination = new URL("/subscription", request.url);
     destination.searchParams.set("reason", subscriptionError ? "check" : "inactive");
     return NextResponse.redirect(destination);
