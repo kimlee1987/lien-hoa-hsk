@@ -1,31 +1,5 @@
 import Sidebar from "@/components/Sidebar";
-type Item = { title:string; description:string; steps:string[]; practice:string };
-type Props = { title:string; subtitle:string; description:string; items:Item[] };
-export default function LearningModulePage({title,subtitle,description,items}:Props) {
-  return (
-    <div className="md:flex min-h-screen">
-      <Sidebar />
-      <main className="flex-1 p-5 sm:p-8 max-w-6xl">
-        <header className="mb-7">
-          <p className="text-emerald-700 font-semibold text-sm">{subtitle}</p>
-          <h1 className="text-3xl font-bold mt-2">{title}</h1>
-          <p className="text-slate-600 mt-2 max-w-3xl">{description}</p>
-        </header>
-        <section className="grid sm:grid-cols-2 gap-4">
-          {items.map((item,index) => (
-            <article key={item.title} className="bg-white border rounded-2xl p-5">
-              <div className="text-xs font-semibold text-emerald-700">BƯỚC {index+1}</div>
-              <h2 className="text-lg font-semibold mt-2">{item.title}</h2>
-              <p className="text-slate-500 text-sm mt-2">{item.description}</p>
-              <ul className="mt-3 space-y-2 text-sm text-slate-700">
-                {item.steps.map(step => <li key={step} className="flex gap-2"><span className="text-emerald-700">•</span>{step}</li>)}
-              </ul>
-              <div className="mt-4 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900"><strong>Thực hành:</strong> {item.practice}</div>
-            </article>
-          ))}
-        </section>
-        <p className="text-xs text-slate-400 mt-7">Các nội dung là hướng dẫn và bài tập mẫu; cần bổ sung học liệu đã kiểm duyệt để triển khai học chính thức.</p>
-      </main>
-    </div>
-  );
-}
+import {ArrowRight,CheckCircle2,BookOpen,Lightbulb} from "lucide-react";
+type Item={title:string;description:string;steps:string[];practice:string};
+type Props={title:string;subtitle:string;description:string;items:Item[]};
+export default function LearningModulePage({title,subtitle,description,items}:Props){return <div className="min-h-screen bg-slate-50 md:flex"><Sidebar/><main className="flex-1 min-w-0 max-w-7xl mx-auto p-4 sm:p-6 lg:p-9"><header className="mb-7"><p className="text-emerald-700 font-bold text-xs tracking-[.2em]">{subtitle}</p><h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 mt-2">{title}</h1><p className="text-slate-500 mt-3 max-w-3xl leading-7">{description}</p></header><section className="rounded-3xl bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-800 text-white p-6 sm:p-8 mb-6"><div className="flex gap-3 items-start"><span className="w-11 h-11 rounded-xl bg-white/10 border border-white/10 grid place-items-center"><BookOpen size={21}/></span><div><p className="text-xs tracking-widest text-emerald-200 font-semibold">LEARNING MODULE</p><h2 className="text-xl sm:text-2xl font-bold mt-2">Học · Luyện tập · Củng cố</h2><p className="text-sm text-emerald-50/80 mt-2">Theo từng bước nhỏ để nắm vững kiến thức và xây dựng thói quen học tập.</p></div></div></section><section className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">{items.map((item,index)=><article key={item.title} className="bg-white border border-slate-200 rounded-2xl p-5 hover:border-emerald-200 transition"><div className="flex items-center justify-between"><span className="text-xs font-bold text-emerald-700 bg-emerald-50 rounded-full px-2.5 py-1">STEP {index+1}</span><span className="w-9 h-9 rounded-xl bg-slate-50 grid place-items-center text-slate-500"><CheckCircle2 size={18}/></span></div><h2 className="text-lg font-semibold text-slate-900 mt-4">{item.title}</h2><p className="text-sm text-slate-500 mt-2 leading-6">{item.description}</p><ul className="mt-4 space-y-2 text-sm text-slate-700">{item.steps.map(step=><li key={step} className="flex gap-2 items-start"><span className="text-emerald-600 mt-0.5">✓</span><span>{step}</span></li>)}</ul><div className="mt-4 rounded-xl bg-emerald-50 border border-emerald-100 p-3 text-sm text-emerald-900"><div className="flex gap-2 items-center font-semibold"><Lightbulb size={15}/> Practice</div><p className="mt-1 leading-5">{item.practice}</p></div></article>)}</section><div className="mt-7 border rounded-2xl bg-white p-4 flex gap-3 items-start"><span className="text-slate-400 text-sm">ⓘ</span><p className="text-xs text-slate-500 leading-5">Các hướng dẫn và bài tập trên là khung học tập. Học liệu chính thức cần được bổ sung, rà soát nguồn và phê duyệt trước khi phát hành.</p></div></main></div>}
