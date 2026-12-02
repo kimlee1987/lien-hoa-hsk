@@ -54,6 +54,14 @@ test("rejects the reserved .invalid example endpoint", () => {
   );
 });
 
+
+test("rejects nonstandard ports on managed Supabase endpoints", () => {
+  assert.equal(
+    validateSupabaseEnvironment(config({ url: `https://${DEV_REF}.supabase.co:444` })).code,
+    "INVALID_HOST",
+  );
+});
+
 test("rejects non-HTTPS remote Supabase endpoints", () => {
   assert.equal(
     validateSupabaseEnvironment(config({ url: `http://${DEV_REF}.supabase.co` })).code,
