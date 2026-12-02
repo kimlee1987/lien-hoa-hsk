@@ -99,6 +99,17 @@ test("rejects a Production project ref in the staging environment", () => {
   );
 });
 
+test("always blocks the known Production project ref even if it is mistakenly allowlisted", () => {
+  const knownProductionRef = "kpqvmfmcbhqdkhukknfk";
+  assert.equal(
+    validateSupabaseEnvironment(config({
+      url: `https://${knownProductionRef}.supabase.co`,
+      allowedProjectRefs: { development: [knownProductionRef] },
+    })).code,
+    "ENV_PROJECT_MISMATCH",
+  );
+});
+
 test("does not enable Production validation in this scoped utility", () => {
   assert.equal(
     validateSupabaseEnvironment(config({ environment: "production" })).code,
