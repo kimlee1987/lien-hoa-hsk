@@ -68,6 +68,60 @@ alter table public.units add constraint units_workflow_publish_consistency check
 alter table public.lessons add constraint lessons_workflow_publish_consistency check (is_published = (workflow_status='published'));
 alter table public.lesson_activities add constraint lesson_activities_workflow_publish_consistency check (is_published = (workflow_status='published'));
 
+-- Enforce legal transitions at the database boundary, not only in the UI.
+create or replace function public.enforce_cms_workflow_transition()
+returns trigger
+language plpgsql
+security invoker
+set search_path = public
+as $
+declare
+  is_admin boolean;
+  is_editor boolean;
+begin
+  select exists(select 1 from public.user_roles ur where ur.user_id=(select auth.uid()) and ur.role in ('admin','superadmin')),
+         exists(select 1 from public.user_roles ur where ur.user_id=(select auth.uid()) and ur.role='editor')
+    into is_admin,is_editor;
+
+  if tg_op='INSERT' then
+    if new.workflow_status<>'draft' or new.is_published then
+      raise exception 'CMS content must be created as Draft';
+    end if;
+    if not (is_admin or is_editor) then
+      raise exception 'CMS role required';
+    end if;
+    return new;
+  end if;
+
+  if is_admin then
+    if not (
+      (old.workflow_status='draft' and new.workflow_status in ('draft','review')) or
+      (old.workflow_status='review' and new.workflow_status in ('review','approved','draft')) or
+      (old.workflow_status='approved' and new.workflow_status in ('approved','published','draft')) or
+      (old.workflow_status='published' and new.workflow_status in ('published','draft'))
+    ) then
+      raise exception 'Invalid CMS workflow transition: % -> %',old.workflow_status,new.workflow_status;
+    end if;
+    return new;
+  end if;
+
+  if is_editor and old.workflow_status='draft' and new.workflow_status in ('draft','review') and new.is_published=false then
+    return new;
+  end if;
+
+  raise exception 'Insufficient role or invalid CMS workflow transition';
+end;
+$;
+
+do $
+declare t text;
+begin
+  foreach t in array array['vocabulary','grammar_points','hsk_levels','units','lessons','lesson_activities'] loop
+    execute format('drop trigger if exists enforce_cms_workflow_transition on public.%I',t);
+    execute format('create trigger enforce_cms_workflow_transition before insert or update on public.%I for each row execute function public.enforce_cms_workflow_transition()',t);
+  end loop;
+end $;
+
 -- Editors create Drafts and may submit Draft -> Review only.
 -- Admin/SuperAdmin own Review -> Approved -> Published and all corrections.
 do $
@@ -82,8 +136,8 @@ begin
     end;
     execute format('drop policy if exists %I on public.%I', 'cms '||policy_name||' insert', t);
     execute format('create policy %I on public.%I for insert to authenticated with check (
-      exists(select 1 from public.user_roles ur where ur.user_id=(select auth.uid()) and ur.role in (''admin'',''superadmin''))
-      or (workflow_status=''draft'' and is_published=false and exists(select 1 from public.user_roles ur where ur.user_id=(select auth.uid()) and ur.role=''editor''))
+      workflow_status=''draft'' and is_published=false
+      and exists(select 1 from public.user_roles ur where ur.user_id=(select auth.uid()) and ur.role in (''admin'',''superadmin'',''editor''))
     )', 'cms '||policy_name||' insert', t);
 
     execute format('drop policy if exists %I on public.%I', 'cms '||policy_name||' update', t);
