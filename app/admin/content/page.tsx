@@ -6,7 +6,7 @@ import AdminGuard from "@/components/AdminGuard";
 import { createClient } from "@/lib/supabase/client";
 
 type WorkflowStatus = "draft" | "review" | "approved" | "published";
-type Vocab = { id:string; hanzi:string; pinyin:string; meaning_vi:string; hsk_level:number; word_type:string|null; example_zh:string|null; example_pinyin:string|null; example_vi:string|null; is_published:boolean; workflow_status:WorkflowStatus; workflow_review_notes:string|null };
+type Vocab = { id:string; hanzi:string; pinyin:string; meaning_vi:string; hsk_level:number; word_type:string|null; example_zh:string|null; example_pinyin:string|null; example_vi:string|null; is_published:boolean; workflow_status:WorkflowStatus; workflow_review_notes:string|null; review_status:"draft"|"needs_review"|"approved"|"rejected"; source_verified:boolean; review_notes:string|null };
 type Grammar = { id:string; hsk_level:number; title:string; pattern:string|null; explanation_vi:string; examples:unknown[]; is_published:boolean; workflow_status:WorkflowStatus; workflow_review_notes:string|null };
 const statusLabel:Record<WorkflowStatus,string>={draft:"Draft",review:"Chờ duyệt",approved:"Đã duyệt",published:"Published"};
 
@@ -32,6 +32,9 @@ export default function ContentCMS(){
   const [examples,setExamples]=useState("[]");
   const [status,setStatus]=useState<WorkflowStatus>("draft");
   const [reviewNotes,setReviewNotes]=useState("");
+  const [vocabReviewStatus,setVocabReviewStatus]=useState<"draft"|"needs_review"|"approved"|"rejected">("draft");
+  const [sourceVerified,setSourceVerified]=useState(false);
+  const [vocabReviewNotes,setVocabReviewNotes]=useState("");
   const [isAdmin,setIsAdmin]=useState(false);
   const [isEditor,setIsEditor]=useState(false);
   const [saving,setSaving]=useState(false);
@@ -50,7 +53,7 @@ export default function ContentCMS(){
       setIsAdmin(roleNames.some(r=>r==="admin"||r==="superadmin"));
       setIsEditor(roleNames.includes("editor"));
       const [v,g]=await Promise.all([
-        sb.from("vocabulary").select("id,hanzi,pinyin,meaning_vi,hsk_level,word_type,example_zh,example_pinyin,example_vi,is_published,workflow_status,workflow_review_notes").order("hsk_level").order("hanzi").limit(2000),
+        sb.from("vocabulary").select("id,hanzi,pinyin,meaning_vi,hsk_level,word_type,example_zh,example_pinyin,example_vi,is_published,workflow_status,workflow_review_notes,review_status,source_verified,review_notes").order("hsk_level").order("hanzi").limit(2000),
         sb.from("grammar_points").select("id,hsk_level,title,pattern,explanation_vi,examples,is_published,workflow_status,workflow_review_notes").order("hsk_level").order("title").limit(1000)
       ]);
       if(v.error)throw v.error;if(g.error)throw g.error;
@@ -62,13 +65,13 @@ export default function ContentCMS(){
 
   function clear(){
     setSelected("");setHanzi("");setPinyin("");setMeaning("");setWordType("");setExZh("");setExPy("");setExVi("");
-    setGTitle("");setPattern("");setExplanation("");setExamples("[]");setLevel(1);setStatus("draft");setReviewNotes("");setNotice("");
+    setGTitle("");setPattern("");setExplanation("");setExamples("[]");setLevel(1);setStatus("draft");setReviewNotes("");setVocabReviewStatus("draft");setSourceVerified(false);setVocabReviewNotes("");setNotice("");
   }
   function pickWord(id:string){
     const w=words.find(x=>x.id===id);if(!w)return;
     setSelected(id);setLevel(w.hsk_level);setHanzi(w.hanzi);setPinyin(w.pinyin);setMeaning(w.meaning_vi);
     setWordType(w.word_type||"");setExZh(w.example_zh||"");setExPy(w.example_pinyin||"");setExVi(w.example_vi||"");
-    setStatus(w.workflow_status);setReviewNotes(w.workflow_review_notes||"");setNotice("");
+    setStatus(w.workflow_status);setReviewNotes(w.workflow_review_notes||"");setVocabReviewStatus(w.review_status||"draft");setSourceVerified(!!w.source_verified);setVocabReviewNotes(w.review_notes||"");setNotice("");
   }
   function pickGrammar(id:string){
     const g=grammar.find(x=>x.id===id);if(!g)return;
@@ -89,6 +92,7 @@ export default function ContentCMS(){
       if(tab==="vocab"){
         if(!hanzi.trim()||!pinyin.trim()||!meaning.trim())throw new Error("Cần điền chữ Hán, pinyin và nghĩa tiếng Việt.");
         row={hanzi:hanzi.trim(),pinyin:pinyin.trim(),meaning_vi:meaning.trim(),hsk_level:level,word_type:wordType.trim()||null,example_zh:exZh.trim()||null,example_pinyin:exPy.trim()||null,example_vi:exVi.trim()||null,is_published:false,workflow_status:"draft"};
+        if(isAdmin){row.review_status=vocabReviewStatus;row.source_verified=sourceVerified;row.review_notes=vocabReviewNotes.trim()||null;}
       }else{
         if(!gTitle.trim()||!explanation.trim())throw new Error("Cần tên cấu trúc và giải thích tiếng Việt.");
         const parsed=JSON.parse(examples);if(!Array.isArray(parsed))throw new Error("Examples phải là mảng JSON.");
@@ -110,6 +114,7 @@ export default function ContentCMS(){
     try{
       if(!isAdmin&&!(isEditor&&status==="draft"&&next==="review"))throw new Error("Vai trò hiện tại không được phép chuyển trạng thái này.");
       if(next==="published"&&(!isAdmin||status!=="approved"))throw new Error("Chỉ Admin/SuperAdmin được xuất bản sau khi nội dung đã Approved.");
+      if(next==="published"&&tab==="vocab"&&(vocabReviewStatus!=="approved"||!sourceVerified))throw new Error("Từ vựng chỉ được xuất bản khi kiểm duyệt chất lượng đã Approved và nguồn đã được xác minh.");
       if(next==="approved"&&(!isAdmin||status!=="review"))throw new Error("Chỉ Admin/SuperAdmin được duyệt nội dung đang chờ Review.");
       const {data:{user}}=await sb.auth.getUser();if(!user)throw new Error("Phiên đăng nhập đã hết hạn.");
       const patch:any={workflow_status:next,is_published:next==="published",workflow_review_notes:reviewNotes.trim()||null};
@@ -131,6 +136,7 @@ export default function ContentCMS(){
         <label className="block text-sm mt-4">HSK<select disabled={!canEdit} value={level} onChange={e=>setLevel(Number(e.target.value))} className="block w-full border rounded-xl p-2 mt-1">{Array.from({length:9},(_,i)=><option key={i+1} value={i+1}>HSK {i+1}</option>)}</select></label>
         {tab==="vocab"?<><label className="block text-sm mt-3">Chữ Hán<input disabled={!canEdit} value={hanzi} onChange={e=>setHanzi(e.target.value)} className="block w-full border rounded-xl p-2 mt-1 disabled:bg-slate-50"/></label><label className="block text-sm mt-3">Pinyin<input disabled={!canEdit} value={pinyin} onChange={e=>setPinyin(e.target.value)} className="block w-full border rounded-xl p-2 mt-1 disabled:bg-slate-50"/></label><label className="block text-sm mt-3">Nghĩa tiếng Việt<input disabled={!canEdit} value={meaning} onChange={e=>setMeaning(e.target.value)} className="block w-full border rounded-xl p-2 mt-1 disabled:bg-slate-50"/></label><label className="block text-sm mt-3">Loại từ<input disabled={!canEdit} value={wordType} onChange={e=>setWordType(e.target.value)} className="block w-full border rounded-xl p-2 mt-1 disabled:bg-slate-50"/></label><label className="block text-sm mt-3">Ví dụ tiếng Trung<input disabled={!canEdit} value={exZh} onChange={e=>setExZh(e.target.value)} className="block w-full border rounded-xl p-2 mt-1 disabled:bg-slate-50"/></label><label className="block text-sm mt-3">Pinyin ví dụ<input disabled={!canEdit} value={exPy} onChange={e=>setExPy(e.target.value)} className="block w-full border rounded-xl p-2 mt-1 disabled:bg-slate-50"/></label><label className="block text-sm mt-3">Dịch ví dụ<input disabled={!canEdit} value={exVi} onChange={e=>setExVi(e.target.value)} className="block w-full border rounded-xl p-2 mt-1 disabled:bg-slate-50"/></label></>:<><label className="block text-sm mt-3">Tên cấu trúc<input disabled={!canEdit} value={gTitle} onChange={e=>setGTitle(e.target.value)} className="block w-full border rounded-xl p-2 mt-1 disabled:bg-slate-50"/></label><label className="block text-sm mt-3">Pattern<input disabled={!canEdit} value={pattern} onChange={e=>setPattern(e.target.value)} className="block w-full border rounded-xl p-2 mt-1 disabled:bg-slate-50"/></label><label className="block text-sm mt-3">Giải thích<textarea disabled={!canEdit} rows={4} value={explanation} onChange={e=>setExplanation(e.target.value)} className="block w-full border rounded-xl p-2 mt-1 disabled:bg-slate-50"/></label><label className="block text-sm mt-3">Ví dụ JSON<textarea disabled={!canEdit} rows={8} value={examples} onChange={e=>setExamples(e.target.value)} spellCheck={false} className="block w-full border rounded-xl p-2 mt-1 font-mono text-sm disabled:bg-slate-50"/></label></>}
         <label className="block text-sm mt-4">Ghi chú duyệt<textarea disabled={!isAdmin} rows={2} value={reviewNotes} onChange={e=>setReviewNotes(e.target.value)} className="block w-full border rounded-xl p-2 mt-1 disabled:bg-slate-50" placeholder="Nhận xét chất lượng học liệu..."/></label>
+        {tab==="vocab"&&isAdmin&&<section className="mt-4 rounded-xl border border-amber-200 bg-amber-50/60 p-4"><h3 className="font-semibold text-sm text-amber-950">Kiểm duyệt chất lượng từ vựng (độc lập với luồng CMS)</h3><label className="block text-sm mt-3">Trạng thái kiểm duyệt chất lượng<select value={vocabReviewStatus} onChange={e=>setVocabReviewStatus(e.target.value as "draft"|"needs_review"|"approved"|"rejected")} disabled={!canEdit} className="block w-full border rounded-xl p-2 mt-1"><option value="draft">Draft</option><option value="needs_review">Cần kiểm tra</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select></label><label className="flex items-center gap-2 text-sm mt-3"><input type="checkbox" checked={sourceVerified} onChange={e=>setSourceVerified(e.target.checked)} disabled={!canEdit}/> Nguồn dữ liệu đã được xác minh</label><label className="block text-sm mt-3">Ghi chú kiểm duyệt chất lượng<textarea rows={2} value={vocabReviewNotes} onChange={e=>setVocabReviewNotes(e.target.value)} disabled={!canEdit} className="block w-full border rounded-xl p-2 mt-1 disabled:bg-slate-50"/></label><p className="text-xs text-amber-900 mt-2">Điều kiện Publish: trạng thái CMS là Approved, kiểm duyệt chất lượng là Approved, nguồn đã xác minh và đủ chữ Hán/Pinyin/nghĩa tiếng Việt. Lưu các thay đổi chất lượng sẽ đưa nội dung về Draft để rà soát lại.</p></section>}
         <div className="flex flex-wrap gap-2 mt-4">{canEdit&&<button disabled={saving} onClick={()=>void saveDraft()} className="rounded-xl border px-4 py-3 disabled:opacity-50">Lưu Draft</button>}{selected&&status==="draft"&&(isEditor||isAdmin)&&<button disabled={saving} onClick={()=>void transition("review")} className="rounded-xl bg-sky-700 text-white px-4 py-3 disabled:opacity-50">Gửi Review</button>}{selected&&status==="review"&&isAdmin&&<><button disabled={saving} onClick={()=>void transition("approved")} className="rounded-xl bg-emerald-700 text-white px-4 py-3 disabled:opacity-50">Approve</button><button disabled={saving} onClick={()=>void transition("draft")} className="rounded-xl border border-amber-300 text-amber-800 px-4 py-3 disabled:opacity-50">Trả về Draft</button></>}{selected&&status==="approved"&&isAdmin&&<button disabled={saving} onClick={()=>void transition("published")} className="rounded-xl bg-emerald-800 text-white px-4 py-3 disabled:opacity-50">Publish</button>}{selected&&status==="published"&&isAdmin&&<button disabled={saving} onClick={()=>void transition("draft")} className="rounded-xl border border-amber-300 text-amber-800 px-4 py-3 disabled:opacity-50">Thu hồi về Draft</button>}</div>
         {notice&&<p role="status" className="text-sm mt-4 text-emerald-700">{notice}</p>}<p className="text-xs text-slate-500 mt-3">Nội dung chỉ hiển thị cho người học khi trạng thái Published. Thay đổi nội dung đã duyệt phải quay lại Draft để được rà soát lại.</p>
       </div>
