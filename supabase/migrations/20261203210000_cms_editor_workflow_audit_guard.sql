@@ -10,6 +10,8 @@ declare
   is_admin boolean;
   is_editor boolean;
   content_changed boolean := false;
+  parent_status text;
+  parent_level_status text;
 begin
   select
     exists(select 1 from public.user_roles ur where ur.user_id=(select auth.uid()) and ur.role in ('admin','superadmin')),
@@ -22,6 +24,25 @@ begin
     end if;
     if not (is_admin or is_editor) then
       raise exception 'CMS role required';
+    end if;
+    if tg_table_name='units' then
+      select workflow_status into parent_status from public.hsk_levels where id=new.hsk_level_id;
+      if parent_status is distinct from 'draft' then
+        raise exception 'A Unit can only be created under a Draft HSK level';
+      end if;
+    elsif tg_table_name='lessons' then
+      select u.workflow_status,l.workflow_status
+        into parent_status,parent_level_status
+        from public.units u join public.hsk_levels l on l.id=u.hsk_level_id
+       where u.id=new.unit_id;
+      if parent_status is distinct from 'draft' or parent_level_status is distinct from 'draft' then
+        raise exception 'A Lesson can only be created under Draft Unit and HSK level';
+      end if;
+    elsif tg_table_name='lesson_activities' then
+      select workflow_status into parent_status from public.lessons where id=new.lesson_id;
+      if parent_status is distinct from 'draft' then
+        raise exception 'An Activity can only be created under a Draft Lesson';
+      end if;
     end if;
     if is_editor and not is_admin then
       new.submitted_at := null;
@@ -82,6 +103,15 @@ begin
   end if;
 
   if is_editor and old.workflow_status='draft' and new.workflow_status in ('draft','review') and new.is_published=false then
+    if tg_table_name='hsk_levels' and new.curriculum_version_id is distinct from old.curriculum_version_id then
+      raise exception 'Editor cannot move an HSK level to another curriculum';
+    elsif tg_table_name='units' and new.hsk_level_id is distinct from old.hsk_level_id then
+      raise exception 'Editor cannot move a Unit to another HSK level';
+    elsif tg_table_name='lessons' and new.unit_id is distinct from old.unit_id then
+      raise exception 'Editor cannot move a Lesson to another Unit';
+    elsif tg_table_name='lesson_activities' and new.lesson_id is distinct from old.lesson_id then
+      raise exception 'Editor cannot move an Activity to another Lesson';
+    end if;
     if new.workflow_review_notes is distinct from old.workflow_review_notes then
       raise exception 'Editor cannot change CMS reviewer notes';
     end if;
