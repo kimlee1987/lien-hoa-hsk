@@ -160,4 +160,23 @@ begin
   end loop;
 end $;
 
+
+-- Keep destructive CMS actions restricted to Admin/SuperAdmin (never Editor).
+do $
+declare t text; policy_name text;
+begin
+  foreach t in array array['vocabulary','grammar_points','hsk_levels','units','lessons','lesson_activities'] loop
+    policy_name := case t
+      when 'grammar_points' then 'grammar'
+      when 'hsk_levels' then 'levels'
+      when 'lesson_activities' then 'activities'
+      else t
+    end;
+    execute format('drop policy if exists %I on public.%I', 'cms '||policy_name||' delete admin', t);
+    execute format('create policy %I on public.%I for delete to authenticated using (
+      exists(select 1 from public.user_roles ur where ur.user_id=(select auth.uid()) and ur.role in (''admin'',''superadmin''))
+    )', 'cms '||policy_name||' delete admin', t);
+  end loop;
+end $;
+
 commit;
