@@ -102,6 +102,12 @@ begin
     ) then
       raise exception 'Invalid CMS workflow transition: % -> %',old.workflow_status,new.workflow_status;
     end if;
+    if old.workflow_status in ('approved','published') and new.workflow_status=old.workflow_status
+       and (to_jsonb(new)-'workflow_review_notes'-'workflow_reviewed_at'-'workflow_reviewed_by'-'submitted_at'-'submitted_by')
+           is distinct from
+           (to_jsonb(old)-'workflow_review_notes'-'workflow_reviewed_at'-'workflow_reviewed_by'-'submitted_at'-'submitted_by') then
+      raise exception 'Move content back to Draft before editing approved or published content';
+    end if;
     return new;
   end if;
 
