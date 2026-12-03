@@ -1,0 +1,97 @@
+-- Four-stage curriculum workflow: Draft -> Review -> Approved -> Published.
+-- Repository migration only. Do not apply to Staging or Production without explicit approval.
+begin;
+
+alter table public.vocabulary
+  add column if not exists workflow_status text not null default 'draft',
+  add column if not exists submitted_at timestamptz,
+  add column if not exists submitted_by uuid references auth.users(id),
+  add column if not exists workflow_reviewed_at timestamptz,
+  add column if not exists workflow_reviewed_by uuid references auth.users(id),
+  add column if not exists workflow_review_notes text;
+alter table public.grammar_points
+  add column if not exists workflow_status text not null default 'draft',
+  add column if not exists submitted_at timestamptz,
+  add column if not exists submitted_by uuid references auth.users(id),
+  add column if not exists workflow_reviewed_at timestamptz,
+  add column if not exists workflow_reviewed_by uuid references auth.users(id),
+  add column if not exists workflow_review_notes text;
+alter table public.hsk_levels
+  add column if not exists workflow_status text not null default 'draft',
+  add column if not exists submitted_at timestamptz,
+  add column if not exists submitted_by uuid references auth.users(id),
+  add column if not exists workflow_reviewed_at timestamptz,
+  add column if not exists workflow_reviewed_by uuid references auth.users(id),
+  add column if not exists workflow_review_notes text;
+alter table public.units
+  add column if not exists workflow_status text not null default 'draft',
+  add column if not exists submitted_at timestamptz,
+  add column if not exists submitted_by uuid references auth.users(id),
+  add column if not exists workflow_reviewed_at timestamptz,
+  add column if not exists workflow_reviewed_by uuid references auth.users(id),
+  add column if not exists workflow_review_notes text;
+alter table public.lessons
+  add column if not exists workflow_status text not null default 'draft',
+  add column if not exists submitted_at timestamptz,
+  add column if not exists submitted_by uuid references auth.users(id),
+  add column if not exists workflow_reviewed_at timestamptz,
+  add column if not exists workflow_reviewed_by uuid references auth.users(id),
+  add column if not exists workflow_review_notes text;
+alter table public.lesson_activities
+  add column if not exists workflow_status text not null default 'draft',
+  add column if not exists submitted_at timestamptz,
+  add column if not exists submitted_by uuid references auth.users(id),
+  add column if not exists workflow_reviewed_at timestamptz,
+  add column if not exists workflow_reviewed_by uuid references auth.users(id),
+  add column if not exists workflow_review_notes text;
+
+-- Preserve current publication state while migrating legacy rows.
+update public.vocabulary set workflow_status=case when is_published then 'published' else 'draft' end;
+update public.grammar_points set workflow_status=case when is_published then 'published' else 'draft' end;
+update public.hsk_levels set workflow_status=case when is_published then 'published' else 'draft' end;
+update public.units set workflow_status=case when is_published then 'published' else 'draft' end;
+update public.lessons set workflow_status=case when is_published then 'published' else 'draft' end;
+update public.lesson_activities set workflow_status=case when is_published then 'published' else 'draft' end;
+
+alter table public.vocabulary add constraint vocabulary_workflow_status_check check (workflow_status in ('draft','review','approved','published'));
+alter table public.grammar_points add constraint grammar_points_workflow_status_check check (workflow_status in ('draft','review','approved','published'));
+alter table public.hsk_levels add constraint hsk_levels_workflow_status_check check (workflow_status in ('draft','review','approved','published'));
+alter table public.units add constraint units_workflow_status_check check (workflow_status in ('draft','review','approved','published'));
+alter table public.lessons add constraint lessons_workflow_status_check check (workflow_status in ('draft','review','approved','published'));
+alter table public.lesson_activities add constraint lesson_activities_workflow_status_check check (workflow_status in ('draft','review','approved','published'));
+
+-- Publication flag and workflow stage must never disagree.
+alter table public.vocabulary add constraint vocabulary_workflow_publish_consistency check (is_published = (workflow_status='published'));
+alter table public.grammar_points add constraint grammar_points_workflow_publish_consistency check (is_published = (workflow_status='published'));
+alter table public.hsk_levels add constraint hsk_levels_workflow_publish_consistency check (is_published = (workflow_status='published'));
+alter table public.units add constraint units_workflow_publish_consistency check (is_published = (workflow_status='published'));
+alter table public.lessons add constraint lessons_workflow_publish_consistency check (is_published = (workflow_status='published'));
+alter table public.lesson_activities add constraint lesson_activities_workflow_publish_consistency check (is_published = (workflow_status='published'));
+
+-- Editors create Drafts and may submit Draft -> Review only.
+-- Admin/SuperAdmin own Review -> Approved -> Published and all corrections.
+do $$
+declare t text;
+begin
+  foreach t in array array['vocabulary','grammar_points','hsk_levels','units','lessons','lesson_activities'] loop
+    execute format('drop policy if exists %I on public.%I', 'cms '||t||' insert', t);
+    execute format('create policy %I on public.%I for insert to authenticated with check (
+      exists(select 1 from public.user_roles ur where ur.user_id=(select auth.uid()) and ur.role in (''admin'',''superadmin''))
+      or (workflow_status=''draft'' and is_published=false and exists(select 1 from public.user_roles ur where ur.user_id=(select auth.uid()) and ur.role=''editor''))
+    )', 'cms '||t||' insert', t);
+
+    execute format('drop policy if exists %I on public.%I', 'cms '||t||' update', t);
+    execute format('create policy %I on public.%I for update to authenticated
+      using (
+        exists(select 1 from public.user_roles ur where ur.user_id=(select auth.uid()) and ur.role in (''admin'',''superadmin''))
+        or (workflow_status=''draft'' and exists(select 1 from public.user_roles ur where ur.user_id=(select auth.uid()) and ur.role=''editor''))
+      )
+      with check (
+        exists(select 1 from public.user_roles ur where ur.user_id=(select auth.uid()) and ur.role in (''admin'',''superadmin''))
+        or (workflow_status in (''draft'',''review'') and is_published=false
+          and exists(select 1 from public.user_roles ur where ur.user_id=(select auth.uid()) and ur.role=''editor''))
+      )', 'cms '||t||' update', t);
+  end loop;
+end $$;
+
+commit;
