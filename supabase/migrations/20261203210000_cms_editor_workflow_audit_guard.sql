@@ -10,7 +10,6 @@ declare
   is_admin boolean;
   is_editor boolean;
   content_changed boolean := false;
-  protected_changed boolean := false;
 begin
   select
     exists(select 1 from public.user_roles ur where ur.user_id=(select auth.uid()) and ur.role in ('admin','superadmin')),
@@ -96,16 +95,12 @@ begin
     end if;
 
     if tg_table_name='vocabulary' then
-      protected_changed :=
-        (to_jsonb(new) - array[
-          'workflow_status','is_published','submitted_at','submitted_by',
-          'workflow_reviewed_at','workflow_reviewed_by','workflow_review_notes'
-        ]) is distinct from
-        (to_jsonb(old) - array[
-          'workflow_status','is_published','submitted_at','submitted_by',
-          'workflow_reviewed_at','workflow_reviewed_by','workflow_review_notes'
-        ]);
-      if not content_changed and protected_changed then
+      if new.review_status is distinct from old.review_status
+         or new.source_verified is distinct from old.source_verified
+         or new.review_notes is distinct from old.review_notes
+         or new.quality_flags is distinct from old.quality_flags
+         or new.reviewed_at is distinct from old.reviewed_at
+         or new.reviewed_by is distinct from old.reviewed_by then
         raise exception 'Editor cannot change vocabulary quality-review fields';
       end if;
       if content_changed then
