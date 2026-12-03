@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import AdminCMSSidebar from "@/components/AdminCMSSidebar";
 import AdminGuard from "@/components/AdminGuard";
 import { createClient } from "@/lib/supabase/client";
@@ -42,7 +42,7 @@ export default function ContentCMS(){
   const [notice,setNotice]=useState("");
 
   const sb=useMemo(()=>createClient(),[]);
-  async function load(){
+  const load=useCallback(async()=>{
     setLoading(true);setError("");
     try{
       const {data:{user},error:userError}=await sb.auth.getUser();
@@ -61,8 +61,8 @@ export default function ContentCMS(){
       setWords((v.data||[]) as Vocab[]);setGrammar((g.data||[]) as Grammar[]);
     }catch(e){setError(e instanceof Error?e.message:"Không tải được CMS");}
     finally{setLoading(false);}
-  }
-  useEffect(()=>{void load();},[sb]);
+  },[sb]);
+  useEffect(()=>{void load();},[load]);
 
   function clear(){
     setSelected("");setHanzi("");setPinyin("");setMeaning("");setWordType("");setExZh("");setExPy("");setExVi("");
@@ -90,7 +90,7 @@ export default function ContentCMS(){
     setSaving(true);setNotice("");
     try{
       if(!canEdit)throw new Error("Bạn không có quyền chỉnh sửa nội dung ở trạng thái này.");
-      let row:any;
+      let row:Record<string, unknown>;
       if(tab==="vocab"){
         if(!hanzi.trim()||!pinyin.trim()||!meaning.trim())throw new Error("Cần điền chữ Hán, pinyin và nghĩa tiếng Việt.");
         row={hanzi:hanzi.trim(),pinyin:pinyin.trim(),meaning_vi:meaning.trim(),hsk_level:level,word_type:wordType.trim()||null,example_zh:exZh.trim()||null,example_pinyin:exPy.trim()||null,example_vi:exVi.trim()||null,is_published:false,workflow_status:"draft"};
@@ -131,7 +131,7 @@ export default function ContentCMS(){
       if(next==="published"&&tab==="vocab"&&((current as Vocab).review_status!=="approved"||!(current as Vocab).source_verified))throw new Error("Từ vựng chỉ được xuất bản khi kiểm duyệt chất lượng đã Approved và nguồn đã được xác minh.");
       if(next==="approved"&&(!isAdmin||current.workflow_status!=="review"))throw new Error("Chỉ Admin/SuperAdmin được duyệt nội dung đang chờ Review.");
       const {data:{user}}=await sb.auth.getUser();if(!user)throw new Error("Phiên đăng nhập đã hết hạn.");
-      const patch:any={workflow_status:next,is_published:next==="published",workflow_review_notes:reviewNotes.trim()||null};
+      const patch:Record<string, unknown>={workflow_status:next,is_published:next==="published",workflow_review_notes:reviewNotes.trim()||null};
       if(next==="review"){patch.submitted_at=new Date().toISOString();patch.submitted_by=user.id;patch.workflow_reviewed_at=null;patch.workflow_reviewed_by=null;}
       if(next==="approved"||next==="draft"){patch.workflow_reviewed_at=new Date().toISOString();patch.workflow_reviewed_by=user.id;}
       const table=tab==="vocab"?"vocabulary":"grammar_points";
