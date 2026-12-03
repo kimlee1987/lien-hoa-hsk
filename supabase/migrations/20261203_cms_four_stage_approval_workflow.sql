@@ -74,7 +74,7 @@ returns trigger
 language plpgsql
 security invoker
 set search_path = public
-as $
+as $$
 declare
   is_admin boolean;
   is_editor boolean;
@@ -117,9 +117,9 @@ begin
 
   raise exception 'Insufficient role or invalid CMS workflow transition';
 end;
-$;
+$$;
 
-do $
+do $$
 declare t text;
 begin
   foreach t in array array['vocabulary','grammar_points','hsk_levels','units','lessons','lesson_activities'] loop
@@ -130,7 +130,7 @@ end $;
 
 -- Editors create Drafts and may submit Draft -> Review only.
 -- Admin/SuperAdmin own Review -> Approved -> Published and all corrections.
-do $
+do $$
 declare t text; policy_name text;
 begin
   foreach t in array array['vocabulary','grammar_points','hsk_levels','units','lessons','lesson_activities'] loop
@@ -162,7 +162,7 @@ end $;
 
 
 -- Keep destructive CMS actions restricted to Admin/SuperAdmin (never Editor).
-do $
+do $$
 declare t text; policy_name text;
 begin
   foreach t in array array['vocabulary','grammar_points','hsk_levels','units','lessons','lesson_activities'] loop
