@@ -23,6 +23,13 @@ begin
     if not (is_admin or is_editor) then
       raise exception 'CMS role required';
     end if;
+    if is_editor and not is_admin then
+      new.submitted_at := null;
+      new.submitted_by := null;
+      new.workflow_reviewed_at := null;
+      new.workflow_reviewed_by := null;
+      new.workflow_review_notes := null;
+    end if;
     if tg_table_name='vocabulary' then
       new.review_status := 'draft';
       new.source_verified := false;
