@@ -86,6 +86,7 @@ export default function ContentCMS(){
     :grammar.filter(g=>!search||[g.title,g.pattern||"",g.explanation_vi].some(v=>v.toLowerCase().includes(search.toLowerCase())));
 
   async function saveDraft(){
+    if(saving)return;
     setSaving(true);setNotice("");
     try{
       if(!canEdit)throw new Error("Bạn không có quyền chỉnh sửa nội dung ở trạng thái này.");
@@ -113,7 +114,7 @@ export default function ContentCMS(){
       }
       const table=tab==="vocab"?"vocabulary":"grammar_points";
       if(selected){
-        const {error}=await sb.from(table).update(row).eq("id",selected);if(error)throw error;
+        const {data,error}=await sb.from(table).update(row).eq("id",selected).eq("workflow_status",current?.workflow_status||status).select("id").maybeSingle();if(error)throw error;if(!data)throw new Error("Nội dung vừa được người khác cập nhật. Hãy tải lại trước khi lưu.");
       }else{
         const {data,error}=await sb.from(table).insert(row).select("id").single();if(error)throw error;setSelected(data.id);
       }
@@ -122,7 +123,7 @@ export default function ContentCMS(){
     finally{setSaving(false);}
   }
   async function transition(next:WorkflowStatus){
-    if(!selected||!current)return;
+    if(saving||!selected||!current)return;
     setSaving(true);setNotice("");
     try{
       if(!isAdmin&&!(isEditor&&status==="draft"&&next==="review"))throw new Error("Vai trò hiện tại không được phép chuyển trạng thái này.");
@@ -134,7 +135,7 @@ export default function ContentCMS(){
       if(next==="review"){patch.submitted_at=new Date().toISOString();patch.submitted_by=user.id;patch.workflow_reviewed_at=null;patch.workflow_reviewed_by=null;}
       if(next==="approved"||next==="draft"){patch.workflow_reviewed_at=new Date().toISOString();patch.workflow_reviewed_by=user.id;}
       const table=tab==="vocab"?"vocabulary":"grammar_points";
-      const {error}=await sb.from(table).update(patch).eq("id",selected);if(error)throw error;
+      const allowed:Record<WorkflowStatus,WorkflowStatus[]>={draft:["review"],review:["approved","draft"],approved:["published","draft"],published:["draft"]};if(!allowed[current.workflow_status].includes(next))throw new Error("Trạng thái đã thay đổi hoặc luồng chuyển không hợp lệ. Hãy tải lại dữ liệu.");const {data,error}=await sb.from(table).update(patch).eq("id",selected).eq("workflow_status",current.workflow_status).select("id").maybeSingle();if(error)throw error;if(!data)throw new Error("Nội dung vừa được người khác cập nhật. Tải lại dữ liệu rồi thử lại.");
       setStatus(next);setNotice("Đã chuyển trạng thái: "+statusLabel[next]+".");await load();
     }catch(e){setNotice(e instanceof Error?e.message:"Không thể chuyển trạng thái");}
     finally{setSaving(false);}
