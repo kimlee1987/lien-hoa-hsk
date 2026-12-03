@@ -70,17 +70,23 @@ alter table public.lesson_activities add constraint lesson_activities_workflow_p
 
 -- Editors create Drafts and may submit Draft -> Review only.
 -- Admin/SuperAdmin own Review -> Approved -> Published and all corrections.
-do $$
-declare t text;
+do $
+declare t text; policy_name text;
 begin
   foreach t in array array['vocabulary','grammar_points','hsk_levels','units','lessons','lesson_activities'] loop
-    execute format('drop policy if exists %I on public.%I', 'cms '||t||' insert', t);
+    policy_name := case t
+      when 'grammar_points' then 'grammar'
+      when 'hsk_levels' then 'levels'
+      when 'lesson_activities' then 'activities'
+      else t
+    end;
+    execute format('drop policy if exists %I on public.%I', 'cms '||policy_name||' insert', t);
     execute format('create policy %I on public.%I for insert to authenticated with check (
       exists(select 1 from public.user_roles ur where ur.user_id=(select auth.uid()) and ur.role in (''admin'',''superadmin''))
       or (workflow_status=''draft'' and is_published=false and exists(select 1 from public.user_roles ur where ur.user_id=(select auth.uid()) and ur.role=''editor''))
-    )', 'cms '||t||' insert', t);
+    )', 'cms '||policy_name||' insert', t);
 
-    execute format('drop policy if exists %I on public.%I', 'cms '||t||' update', t);
+    execute format('drop policy if exists %I on public.%I', 'cms '||policy_name||' update', t);
     execute format('create policy %I on public.%I for update to authenticated
       using (
         exists(select 1 from public.user_roles ur where ur.user_id=(select auth.uid()) and ur.role in (''admin'',''superadmin''))
@@ -90,8 +96,8 @@ begin
         exists(select 1 from public.user_roles ur where ur.user_id=(select auth.uid()) and ur.role in (''admin'',''superadmin''))
         or (workflow_status in (''draft'',''review'') and is_published=false
           and exists(select 1 from public.user_roles ur where ur.user_id=(select auth.uid()) and ur.role=''editor''))
-      )', 'cms '||t||' update', t);
+      )', 'cms '||policy_name||' update', t);
   end loop;
-end $$;
+end $;
 
 commit;
