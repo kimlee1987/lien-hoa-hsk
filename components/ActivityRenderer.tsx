@@ -75,6 +75,6 @@ export default function ActivityRenderer({ activity, onQuizResult }: { activity:
     {activity.activity_type==="reading"&&<div className="mt-3 rounded-xl bg-slate-50 p-4 space-y-2">{typeof content.text_zh==="string"&&<p className="text-2xl leading-relaxed">{content.text_zh}</p>}{typeof content.text_pinyin==="string"&&<p className="text-emerald-700">{content.text_pinyin}</p>}{typeof content.text_vi==="string"&&<p className="text-slate-600">{content.text_vi}</p>}</div>}
     {activity.activity_type==="speaking"&&Array.isArray(content.prompts_vi)&&<SpeakingPractice prompts={content.prompts_vi as string[]}/>}
     {activity.activity_type==="writing"&&Array.isArray(content.sentences)&&<WritingPractice sentences={content.sentences as string[]}/>}
-    {activity.activity_type==="matching"&&Array.isArray(content.pairs)&&<Matching pairs={content.pairs as {zh?:string;vi?:string}[]}/>}
+    {activity.activity_type==="matching"&&Array.isArray(content.pairs)&&<Matching pairs={content.pairs as {zh?:string;vi?:string}[]}/>}{!["flashcards","quiz","reading","speaking","writing","matching"].includes(activity.activity_type)&&<p role="status" className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-800">Loại hoạt động này chưa được hỗ trợ hiển thị. Vui lòng báo quản trị viên rà soát nội dung trước khi sử dụng.</p>}
   </article>;
 }
