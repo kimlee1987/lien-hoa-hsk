@@ -92,7 +92,19 @@ export default function ContentCMS(){
       if(tab==="vocab"){
         if(!hanzi.trim()||!pinyin.trim()||!meaning.trim())throw new Error("Cần điền chữ Hán, pinyin và nghĩa tiếng Việt.");
         row={hanzi:hanzi.trim(),pinyin:pinyin.trim(),meaning_vi:meaning.trim(),hsk_level:level,word_type:wordType.trim()||null,example_zh:exZh.trim()||null,example_pinyin:exPy.trim()||null,example_vi:exVi.trim()||null,is_published:false,workflow_status:"draft"};
-        if(isAdmin){row.review_status=vocabReviewStatus;row.source_verified=sourceVerified;row.review_notes=vocabReviewNotes.trim()||null;}
+        if(isAdmin){
+          const previous=selected?words.find(w=>w.id===selected):undefined;
+          const contentChanged=!!previous&&(
+            previous.hanzi!==hanzi.trim()||previous.pinyin!==pinyin.trim()||previous.meaning_vi!==meaning.trim()||
+            previous.hsk_level!==level||previous.word_type!==(wordType.trim()||null)||
+            previous.example_zh!==(exZh.trim()||null)||previous.example_pinyin!==(exPy.trim()||null)||
+            previous.example_vi!==(exVi.trim()||null)
+          );
+          row.review_status=contentChanged?"needs_review":vocabReviewStatus;
+          row.source_verified=contentChanged?false:sourceVerified;
+          row.review_notes=contentChanged?null:(vocabReviewNotes.trim()||null);
+          if(contentChanged){setVocabReviewStatus("needs_review");setSourceVerified(false);setVocabReviewNotes("");}
+        }
       }else{
         if(!gTitle.trim()||!explanation.trim())throw new Error("Cần tên cấu trúc và giải thích tiếng Việt.");
         const parsed=JSON.parse(examples);if(!Array.isArray(parsed))throw new Error("Examples phải là mảng JSON.");
