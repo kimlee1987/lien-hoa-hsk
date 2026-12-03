@@ -126,7 +126,7 @@ begin
     execute format('drop trigger if exists enforce_cms_workflow_transition on public.%I',t);
     execute format('create trigger enforce_cms_workflow_transition before insert or update on public.%I for each row execute function public.enforce_cms_workflow_transition()',t);
   end loop;
-end $;
+end $$;
 
 -- Editors create Drafts and may submit Draft -> Review only.
 -- Admin/SuperAdmin own Review -> Approved -> Published and all corrections.
@@ -158,7 +158,7 @@ begin
           and exists(select 1 from public.user_roles ur where ur.user_id=(select auth.uid()) and ur.role=''editor''))
       )', 'cms '||policy_name||' update', t);
   end loop;
-end $;
+end $$;
 
 
 -- Keep destructive CMS actions restricted to Admin/SuperAdmin (never Editor).
@@ -177,6 +177,6 @@ begin
       exists(select 1 from public.user_roles ur where ur.user_id=(select auth.uid()) and ur.role in (''admin'',''superadmin''))
     )', 'cms '||policy_name||' delete admin', t);
   end loop;
-end $;
+end $$;
 
 commit;
