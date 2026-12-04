@@ -52,6 +52,7 @@ Use the anon/publishable key in client code only. Protect privileged operations 
 - `npm run typecheck` runs `tsc --noEmit`; it is wired into the CI workflow before lint and production build on the dedicated typecheck branch / PR.
 - CI workflow sequence: install dependencies, typecheck, lint, then Next.js production build.
 - The typecheck script and workflow wiring were read back from the feature branch. TypeScript, lint, and build were **not run locally** in the implementation environment.
+- No npm lockfile (`package-lock.json`, `npm-shrinkwrap.json`, `pnpm-lock.yaml`, or `yarn.lock`) is present on this branch. CI currently uses `npm install`, so dependency resolution is not fully reproducible; do not switch to `npm ci` until a reviewed lockfile is generated and committed in a Node/npm-compatible environment.
 - A Vercel status of `success` was observed for the typecheck branch commit; this is a deployment status, not proof that TypeScript/lint/build all passed.
 - The default branch has not yet received this CI enhancement; the change remains in an unmerged draft PR.
 
