@@ -51,10 +51,11 @@ Use the anon/publishable key in client code only. Protect privileged operations 
 ## Validation and CI
 - `npm run typecheck` runs `tsc --noEmit`; it is wired into the CI workflow before lint and production build on the dedicated typecheck branch / PR.
 - CI workflow sequence: install dependencies, typecheck, lint, then Next.js production build.
-- The typecheck script and workflow wiring were read back from the feature branch. GitHub Actions CI run #223 for commit `69b1602` completed with conclusion `success`; the workflow includes install, typecheck, lint, and Next.js build. This is CI evidence, not a local run. [Workflow run](https://github.com/kimlee1987/lien-hoa-hsk/actions/runs/47272215780).
+- GitHub Actions CI run #224 for PR head commit `c35e02d` completed with `conclusion: success`. The job-step report confirms `npm install`, `npm run typecheck`, `npm run lint`, and `npm run build` all completed successfully. [Workflow run #224](https://github.com/kimlee1987/lien-hoa-hsk/actions/runs/47482864828).
+- Subscription Feature Build Check run #45 for the same PR head commit also completed successfully; it is a separate workflow, not a substitute for the main CI job. [Workflow run #45](https://github.com/kimlee1987/lien-hoa-hsk/actions/runs/47482864804).
 - No npm lockfile (`package-lock.json`, `npm-shrinkwrap.json`, `pnpm-lock.yaml`, or `yarn.lock`) is present on this branch. CI currently uses `npm install`, so dependency resolution is not fully reproducible; do not switch to `npm ci` until a reviewed lockfile is generated and committed in a Node/npm-compatible environment.
-- A Vercel status of `success` was observed for the typecheck branch commit; this is a deployment status, not proof that TypeScript/lint/build all passed.
-- The default branch has not yet received this CI enhancement; the change remains in an unmerged draft PR.
+- Vercel reported `success` for commit `c35e02d` (Preview status only). This does not authorize or represent a Production deployment. [Vercel Preview](https://vercel.com/kimlee1987/lien-hoa-hsk/4sFTGTmZY3V76k2G236qyGihRxBN).
+- The default branch has not yet received this CI enhancement; PR #6 remains open as a draft and is not merged.
 
 ## Project status
 Content remains a learning prototype. Sample content is not a fully reviewed curriculum and is not yet published as authoritative teaching material.
