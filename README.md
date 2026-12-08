@@ -51,10 +51,10 @@ Use the anon/publishable key in client code only. Protect privileged operations 
 ## Validation and CI
 - `npm run typecheck` runs `tsc --noEmit`; it is wired into the CI workflow before lint and production build on the dedicated typecheck branch / PR.
 - CI workflow sequence: install dependencies, typecheck, lint, then Next.js production build.
-- GitHub Actions CI run #224 for PR head commit `c35e02d` completed with `conclusion: success`. The job-step report confirms `npm install`, `npm run typecheck`, `npm run lint`, and `npm run build` all completed successfully. [Workflow run #224](https://github.com/kimlee1987/lien-hoa-hsk/actions/runs/47482864828).
-- Subscription Feature Build Check run #45 for the same PR head commit also completed successfully; it is a separate workflow, not a substitute for the main CI job. [Workflow run #45](https://github.com/kimlee1987/lien-hoa-hsk/actions/runs/47482864804).
+- GitHub Actions CI run #225 for PR head commit `cc62488` completed with `conclusion: success`. The workflow covers `npm install`, `npm run typecheck`, `npm run lint`, and `npm run build`. [Workflow run #225](https://github.com/kimlee1987/lien-hoa-hsk/actions/runs/47614908222).
+- Subscription Feature Build Check run #46 for the same PR head commit completed successfully; it is a separate workflow, not a substitute for the main CI job. [Workflow run #46](https://github.com/kimlee1987/lien-hoa-hsk/actions/runs/47614908204).
+- Vercel reported `success` for commit `cc62488` (Preview status only). This does not authorize or represent a Production deployment. [Vercel Preview](https://vercel.com/kimlee1987/lien-hoa-hsk/DLsEfGDqmwcJokZbGCXeDXRN7mgd).
 - No npm lockfile (`package-lock.json`, `npm-shrinkwrap.json`, `pnpm-lock.yaml`, or `yarn.lock`) is present on this branch. CI currently uses `npm install`, so dependency resolution is not fully reproducible; do not switch to `npm ci` until a reviewed lockfile is generated and committed in a Node/npm-compatible environment.
-- Vercel reported `success` for commit `c35e02d` (Preview status only). This does not authorize or represent a Production deployment. [Vercel Preview](https://vercel.com/kimlee1987/lien-hoa-hsk/4sFTGTmZY3V76k2G236qyGihRxBN).
 - The default branch has not yet received this CI enhancement; PR #6 remains open as a draft and is not merged.
 
 ## Project status
