@@ -40,6 +40,35 @@ test("expired subscription is denied", () => {
   }, now), false);
 });
 
+test("subscription ending exactly now is denied", () => {
+  assert.equal(isSubscriptionActive({
+    status: "active",
+    starts_at: "2026-11-01T00:00:00.000Z",
+    ends_at: now.toISOString(),
+  }, now), false);
+});
+
+test("subscription starting exactly now is allowed", () => {
+  assert.equal(isSubscriptionActive({
+    status: "active",
+    starts_at: now.toISOString(),
+    ends_at: null,
+  }, now), true);
+});
+
+test("invalid evaluation clock fails closed", () => {
+  assert.equal(isSubscriptionActive({
+    status: "active",
+    starts_at: null,
+    ends_at: null,
+  }, new Date("invalid")), false);
+  assert.equal(isSubscriptionActive({
+    status: "active",
+    starts_at: null,
+    ends_at: null,
+  }, null), false);
+});
+
 test("suspended, cancelled, or inactive status is denied", () => {
   for (const status of ["suspended", "cancelled", "inactive", "pending"]) {
     assert.equal(isSubscriptionActive({ status, starts_at: null, ends_at: null }, now), false, status);
