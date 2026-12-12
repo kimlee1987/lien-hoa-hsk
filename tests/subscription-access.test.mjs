@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { hasSubscriptionExemptRole, isSubscriptionActive } from "../lib/subscription-access.mjs";
+import { getSubscriptionGateDecision } from "../lib/subscription-gate.mjs";
 
 const now = new Date("2026-12-01T12:00:00.000Z");
 
@@ -89,4 +90,40 @@ test("admin, editor, and superadmin roles bypass learner subscription", () => {
 test("ordinary learner role does not bypass subscription", () => {
   assert.equal(hasSubscriptionExemptRole(["learner"]), false);
   assert.equal(hasSubscriptionExemptRole([]), false);
+});
+
+test("subscription lookup error denies access with a check reason", () => {
+  assert.deepEqual(
+    getSubscriptionGateDecision({ subscription: null, error: new Error("lookup failed"), now }),
+    { allowed: false, reason: "check" },
+  );
+});
+
+test("missing subscription denies access", () => {
+  assert.deepEqual(
+    getSubscriptionGateDecision({ subscription: null, error: null, now }),
+    { allowed: false, reason: "inactive" },
+  );
+});
+
+test("valid subscription allows access", () => {
+  assert.deepEqual(
+    getSubscriptionGateDecision({
+      subscription: { status: "active", starts_at: "2026-12-01T11:00:00Z", ends_at: null },
+      error: null,
+      now,
+    }),
+    { allowed: true, reason: null },
+  );
+});
+
+test("invalid clock denies access", () => {
+  assert.deepEqual(
+    getSubscriptionGateDecision({
+      subscription: { status: "active", starts_at: null, ends_at: null },
+      error: null,
+      now: new Date("invalid"),
+    }),
+    { allowed: false, reason: "inactive" },
+  );
 });
