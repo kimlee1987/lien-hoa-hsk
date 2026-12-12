@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { hasSubscriptionExemptRole, isSubscriptionActive } from "./lib/subscription-access.mjs";
+import { hasSubscriptionExemptRole } from "./lib/subscription-access.mjs";
+import { getSubscriptionGateDecision } from "./lib/subscription-gate.mjs";
 
 const protectedLearningRoutes = [
   "/roadmap",
@@ -31,7 +32,6 @@ export async function middleware(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key) {
-    // Fail closed for learning routes when auth configuration is missing.
     return NextResponse.redirect(new URL("/subscription?reason=config", request.url));
   }
 
@@ -57,7 +57,6 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(destination);
   }
 
-  // CMS administrators/editors and Super Admins may access learning content without a learner plan.
   const { data: roleRows, error: roleError } = await supabase
     .from("user_roles")
     .select("role")
@@ -65,20 +64,26 @@ export async function middleware(request: NextRequest) {
     .in("role", ["admin", "editor", "superadmin"]);
   if (!roleError && hasSubscriptionExemptRole(roleRows?.map((row) => row.role ?? "") ?? [])) return response;
 
-  const now = new Date().toISOString();
+  const now = new Date();
+  const nowIso = now.toISOString();
   const { data: activeSubscription, error: subscriptionError } = await supabase
     .from("user_subscriptions")
     .select("id, status, starts_at, ends_at")
     .eq("user_id", user.id)
     .eq("status", "active")
-    .lte("starts_at", now)
-    .or(`ends_at.is.null,ends_at.gt.${now}`)
+    .lte("starts_at", nowIso)
+    .or(`ends_at.is.null,ends_at.gt.${nowIso}`)
     .limit(1)
     .maybeSingle();
 
-  if (subscriptionError || !isSubscriptionActive(activeSubscription, new Date())) {
+  const decision = getSubscriptionGateDecision({
+    subscription: activeSubscription,
+    error: subscriptionError,
+    now,
+  });
+  if (!decision.allowed) {
     const destination = new URL("/subscription", request.url);
-    destination.searchParams.set("reason", subscriptionError ? "check" : "inactive");
+    destination.searchParams.set("reason", decision.reason);
     return NextResponse.redirect(destination);
   }
 
