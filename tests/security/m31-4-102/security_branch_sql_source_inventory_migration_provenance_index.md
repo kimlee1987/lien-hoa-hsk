@@ -1,6 +1,6 @@
 # M31.4.102 — Security-Branch SQL Source Inventory & Migration Provenance Index
 
-**Status:** PARTIAL PASS — five branch-pinned SQL artifacts inspected; this is a scoped inventory, not an exhaustive recursive-tree inventory and not evidence of deployed database state.
+**Status:** PARTIAL PASS — five branch-pinned artifacts inspected (four SQL files and one prior evidence report); this is a scoped inventory, not an exhaustive recursive-tree inventory and not evidence of deployed database state.
 
 **Repository:** kimlee1987/lien-hoa-hsk  
 **Branch:** test/m31-4-4-rls-isolated  
@@ -18,7 +18,7 @@
 
 ## 2. Branch-pinned SQL artifact index
 
-The following files were fetched using the explicit security branch ref. Blob SHAs are the GitHub file response values.
+The following four SQL files and one prior evidence report were fetched using the explicit security branch ref. Blob SHAs are the GitHub file response values.
 
 | Artifact | Blob SHA | Source classification | Provenance conclusion |
 |---|---|---|---|
