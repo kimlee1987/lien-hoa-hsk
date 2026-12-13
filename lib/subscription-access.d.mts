@@ -1,6 +1,6 @@
 export type SubscriptionRecord = {
   status?: string | null;
-  starts_at?: string | null;
+  starts_at: string;
   ends_at?: string | null;
 };
 export function hasSubscriptionExemptRole(roles?: string[]): boolean;
