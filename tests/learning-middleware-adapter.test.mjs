@@ -7,7 +7,7 @@ const env = {
   NEXT_PUBLIC_SUPABASE_ANON_KEY: "mock-anon-key",
 };
 
-function makeHarness({ pathname = "/lessons/unit-1", authUser = { id: "mock-user" }, roleRows = [], subscription = { status: "active", starts_at: "2026-12-01T00:00:00.000Z", ends_at: "2027-01-01T00:00:00.000Z" }, authError = null, roleQueryError = null, subscriptionQueryError = null, cookieRefresh = [] } = {}) {
+function makeHarness({ pathname = "/lessons/unit-1", authUser = { id: "mock-user" }, roleRows = [], subscription = { status: "active", starts_at: "2026-12-01T00:00:00.000Z", ends_at: "2027-01-01T00:00:00.000Z" }, authError = null, authThrows = false, roleQueryError = null, subscriptionQueryError = null, cookieRefreshBatches = [] } = {}) {
   const calls = [];
   const requestCookieWrites = [];
   const responseInstances = [];
@@ -44,12 +44,12 @@ function makeHarness({ pathname = "/lessons/unit-1", authUser = { id: "mock-user
     maybeSingle: async () => ({ data: subscription, error: subscriptionQueryError }),
   };
   const supabase = {
-    auth: { getUser: async () => ({ data: { user: authUser }, error: authError }) },
+    auth: { getUser: async () => { calls.push(["auth.getUser"]); if (authThrows) throw new Error("mock auth transport failure"); return { data: { user: authUser }, error: authError }; } },
     from(table) { calls.push(["from", table]); query.table = table; return query; },
   };
   const createServerClient = (url, key, options) => {
     calls.push(["createServerClient", url, key]);
-    if (cookieRefresh.length) options.cookies.setAll(cookieRefresh);
+    cookieRefreshBatches.forEach((batch) => options.cookies.setAll(batch));
     return supabase;
   };
   supabase.from = (table) => {
@@ -97,7 +97,7 @@ test("valid learner access returns the refreshed Next response and reads cookies
 
 test("auth denial redirects to account with next path and preserves refreshed cookies", async () => {
   const refreshed = [{ name: "sb-session", value: "mock-refreshed", options: { httpOnly: true, path: "/" } }];
-  const h = makeHarness({ cookieRefresh: refreshed, authUser: null });
+  const h = makeHarness({ cookieRefreshBatches: [refreshed], authUser: null });
   const result = await runLearningMiddleware({ request: h.request, env, NextResponse: h.NextResponse, createServerClient: h.createServerClient });
   assert.equal(result.url, "https://lien-hoa.example/account?next=%2Flessons%2Funit-1");
   assert.deepEqual(h.requestCookieWrites, [{ name: "sb-session", value: "mock-refreshed" }]);
@@ -142,4 +142,52 @@ test("role lookup error is passed through as a fail-closed decision", async () =
     request: h.request, env, NextResponse: h.NextResponse, createServerClient: h.createServerClient,
   });
   assert.equal(result.url, "https://lien-hoa.example/subscription?reason=check");
+});
+
+
+test("Auth provider error fails closed even when a mock user is present", async () => {
+  const h = makeHarness({ authError: new Error("mock auth provider rejected request") });
+  const result = await runLearningMiddleware({ request: h.request, env, NextResponse: h.NextResponse, createServerClient: h.createServerClient });
+  assert.equal(result.url, "https://lien-hoa.example/account?next=%2Flessons%2Funit-1");
+  assert.deepEqual(h.calls.filter(([name]) => name === "auth.getUser"), [["auth.getUser"]]);
+  assert.equal(h.calls.some(([name, table]) => name === "from" && table === "user_roles"), false);
+});
+
+test("thrown Auth provider error fails closed without role or subscription lookup", async () => {
+  const h = makeHarness({ authThrows: true });
+  const result = await runLearningMiddleware({ request: h.request, env, NextResponse: h.NextResponse, createServerClient: h.createServerClient });
+  assert.equal(result.url, "https://lien-hoa.example/account?next=%2Flessons%2Funit-1");
+  assert.equal(h.calls.some(([name, table]) => name === "from" && (table === "user_roles" || table === "user_subscriptions")), false);
+});
+
+test("multiple cookie refresh batches are all present on the final allowed response", async () => {
+  const firstBatch = [{ name: "sb-access-token", value: "mock-access-1", options: { httpOnly: true, path: "/" } }];
+  const secondBatch = [{ name: "sb-refresh-token", value: "mock-refresh-2", options: { httpOnly: true, path: "/" } }];
+  const h = makeHarness({ roleRows: [{ role: "learner" }], cookieRefreshBatches: [firstBatch, secondBatch] });
+  const result = await runLearningMiddleware({ request: h.request, env, NextResponse: h.NextResponse, createServerClient: h.createServerClient });
+  assert.equal(result.kind, "next");
+  assert.deepEqual(result.cookies.written, [...firstBatch, ...secondBatch]);
+  assert.deepEqual(h.requestCookieWrites, [
+    { name: "sb-access-token", value: "mock-access-1" },
+    { name: "sb-refresh-token", value: "mock-refresh-2" },
+  ]);
+});
+
+test("multiple cookie refresh batches survive an auth redirect response replacement", async () => {
+  const firstBatch = [{ name: "sb-access-token", value: "mock-access-1", options: { httpOnly: true, path: "/" } }];
+  const secondBatch = [{ name: "sb-refresh-token", value: "mock-refresh-2", options: { httpOnly: true, path: "/" } }];
+  const h = makeHarness({ authUser: null, cookieRefreshBatches: [firstBatch, secondBatch] });
+  const result = await runLearningMiddleware({ request: h.request, env, NextResponse: h.NextResponse, createServerClient: h.createServerClient });
+  assert.equal(result.kind, "redirect");
+  assert.deepEqual(result.cookies.written, [...firstBatch, ...secondBatch]);
+});
+
+test("redirect URL keeps the request origin and URL-encodes the nested next path", async () => {
+  const h = makeHarness({ pathname: "/lessons/unit 1/中文", authUser: null });
+  const result = await runLearningMiddleware({ request: h.request, env, NextResponse: h.NextResponse, createServerClient: h.createServerClient });
+  const redirect = new URL(result.url);
+  assert.equal(redirect.origin, "https://lien-hoa.example");
+  assert.equal(redirect.pathname, "/account");
+  assert.equal(redirect.searchParams.get("next"), "/lessons/unit 1/中文");
+  assert.equal(redirect.searchParams.has("from"), false);
 });
