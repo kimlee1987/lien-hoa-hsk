@@ -1,9 +1,14 @@
-export type RefreshedCookie = {
+export type RefreshedCookie<TOptions = unknown> = {
   name: string;
   value: string;
-  options?: Record<string, unknown>;
+  options?: TOptions;
 };
 
-export function applyCookiesToResponse<T extends {
-  cookies: { set(name: string, value: string, options?: Record<string, unknown>): unknown };
-}>(response: T, cookiesToSet?: RefreshedCookie[]): T;
+export function applyCookiesToResponse<
+  TOptions,
+  TResponse extends {
+    cookies: {
+      set(name: string, value: string, options?: TOptions): unknown;
+    };
+  },
+>(response: TResponse, cookiesToSet?: RefreshedCookie<TOptions>[]): TResponse;
