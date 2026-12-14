@@ -7,7 +7,7 @@ const env = {
   NEXT_PUBLIC_SUPABASE_ANON_KEY: "mock-anon-key",
 };
 
-function makeHarness({ pathname = "/lessons/unit-1", decision = { allowed: true }, authUser = { id: "mock-user" }, roleRows = [], subscription = null, authError = null, queryError = null, cookieRefresh = [] } = {}) {
+function makeHarness({ pathname = "/lessons/unit-1", decision = { allowed: true }, authUser = { id: "mock-user" }, roleRows = [], subscription = { status: "active", starts_at: "2026-12-01T00:00:00.000Z", ends_at: "2027-01-01T00:00:00.000Z" }, authError = null, queryError = null, cookieRefresh = [] } = {}) {
   const calls = [];
   const requestCookieWrites = [];
   const responseInstances = [];
@@ -52,17 +52,6 @@ function makeHarness({ pathname = "/lessons/unit-1", decision = { allowed: true 
     if (cookieRefresh.length) options.cookies.setAll(cookieRefresh);
     return supabase;
   };
-  const resolveAccess = async (readers) => {
-    calls.push(["resolveAccess"]);
-    const auth = await readers.getUser();
-    if (auth.error || !auth.user) return { allowed: false, destination: "account", reason: "auth" };
-    const roles = await readers.getRoles(auth.user);
-    if (roles.error) return { allowed: false, destination: "subscription", reason: "check" };
-    if (roles.roles.some((role) => ["admin", "editor", "superadmin"].includes(role))) return { allowed: true, destination: null, reason: null };
-    const result = await readers.getSubscription(auth.user, new Date("2026-12-14T10:00:00.000Z"));
-    if (result.error) return { allowed: false, destination: "subscription", reason: "check" };
-    return decision;
-  };
   supabase.from = (table) => {
     calls.push(["from", table]);
     if (table === "user_roles") {
@@ -100,11 +89,8 @@ test("missing public Supabase configuration redirects without creating a client"
 });
 
 test("valid learner access returns the refreshed Next response and reads cookies", async () => {
-  const h = makeHarness({ decision: { allowed: true } });
-  const result = await runLearningMiddleware({ request: h.request, env, NextResponse: h.NextResponse, createServerClient: h.createServerClient, resolveAccess: async (readers) => {
-    assert.deepEqual(readers.getUser && typeof readers.getUser, "function");
-    return { allowed: true, destination: null, reason: null };
-  } });
+  const h = makeHarness({ roleRows: [{ role: "learner" }] });
+  const result = await runLearningMiddleware({ request: h.request, env, NextResponse: h.NextResponse, createServerClient: h.createServerClient });
   assert.equal(result.kind, "next");
   assert.equal(h.calls.filter(([name]) => name === "createServerClient").length, 1);
 });
