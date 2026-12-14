@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { hasSubscriptionExemptRole } from "./lib/subscription-access.mjs";
 import { getSubscriptionGateDecision } from "./lib/subscription-gate.mjs";
+import { applyCookiesToResponse } from "./lib/middleware-cookies.mjs";
 
 const protectedLearningRoutes = [
   "/roadmap",
@@ -36,13 +37,17 @@ export async function middleware(request: NextRequest) {
   }
 
   let response = NextResponse.next({ request });
+  const refreshedCookies: Array<{ name: string; value: string; options?: Record<string, unknown> }> = [];
   const supabase = createServerClient(url, key, {
     cookies: {
       getAll() {
         return request.cookies.getAll();
       },
       setAll(cookiesToSet) {
-        cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
+        cookiesToSet.forEach((cookie) => {
+          request.cookies.set(cookie.name, cookie.value);
+          refreshedCookies.push(cookie);
+        });
         response = NextResponse.next({ request });
         cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
       },
@@ -54,7 +59,7 @@ export async function middleware(request: NextRequest) {
   if (userError || !user) {
     const destination = new URL("/account", request.url);
     destination.searchParams.set("next", request.nextUrl.pathname);
-    return NextResponse.redirect(destination);
+    return applyCookiesToResponse(NextResponse.redirect(destination), refreshedCookies);
   }
 
   const { data: roleRows, error: roleError } = await supabase
@@ -78,13 +83,13 @@ export async function middleware(request: NextRequest) {
 
   const decision = getSubscriptionGateDecision({
     subscription: activeSubscription,
-    error: subscriptionError,
+    error: roleError ?? subscriptionError,
     now,
   });
   if (!decision.allowed) {
     const destination = new URL("/subscription", request.url);
     destination.searchParams.set("reason", decision.reason);
-    return NextResponse.redirect(destination);
+    return applyCookiesToResponse(NextResponse.redirect(destination), refreshedCookies);
   }
 
   return response;
