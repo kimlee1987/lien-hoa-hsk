@@ -1,24 +1,12 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { hasSubscriptionExemptRole } from "./lib/subscription-access.mjs";
-import { getSubscriptionGateDecision } from "./lib/subscription-gate.mjs";
+import { resolveLearningAccess } from "./lib/learning-access-flow.mjs";
 import { applyCookiesToResponse } from "./lib/middleware-cookies.mjs";
 
 const protectedLearningRoutes = [
-  "/roadmap",
-  "/lessons",
-  "/vocabulary",
-  "/grammar",
-  "/writing",
-  "/skills",
-  "/listening",
-  "/speaking",
-  "/reading",
-  "/quiz",
-  "/mock-exams",
-  "/smart-review",
-  "/progress",
-  "/ai-tutor",
+  "/roadmap", "/lessons", "/vocabulary", "/grammar", "/writing",
+  "/skills", "/listening", "/speaking", "/reading", "/quiz",
+  "/mock-exams", "/smart-review", "/progress", "/ai-tutor",
 ];
 
 function isLearningRoute(pathname: string) {
@@ -54,62 +42,53 @@ export async function middleware(request: NextRequest) {
     },
   });
 
-  const { data: userData, error: userError } = await supabase.auth.getUser();
-  const user = userData.user;
-  if (userError || !user) {
-    const destination = new URL("/account", request.url);
-    destination.searchParams.set("next", request.nextUrl.pathname);
-    return applyCookiesToResponse(NextResponse.redirect(destination), refreshedCookies);
-  }
-
-  const { data: roleRows, error: roleError } = await supabase
-    .from("user_roles")
-    .select("role")
-    .eq("user_id", user.id)
-    .in("role", ["admin", "editor", "superadmin"]);
-  if (!roleError && hasSubscriptionExemptRole(roleRows?.map((row) => row.role ?? "") ?? [])) return response;
-
-  const now = new Date();
-  const nowIso = now.toISOString();
-  const { data: activeSubscription, error: subscriptionError } = await supabase
-    .from("user_subscriptions")
-    .select("id, status, starts_at, ends_at")
-    .eq("user_id", user.id)
-    .eq("status", "active")
-    .lte("starts_at", nowIso)
-    .or(`ends_at.is.null,ends_at.gt.${nowIso}`)
-    .limit(1)
-    .maybeSingle();
-
-  const decision = getSubscriptionGateDecision({
-    subscription: activeSubscription,
-    error: roleError ?? subscriptionError,
-    now,
+  const decision = await resolveLearningAccess({
+    getUser: async () => {
+      const { data, error } = await supabase.auth.getUser();
+      return { user: data.user, error };
+    },
+    getRoles: async (user) => {
+      const { data, error } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", user.id)
+        .in("role", ["admin", "editor", "superadmin"]);
+      return { roles: data?.map((row) => row.role ?? "") ?? [], error };
+    },
+    getSubscription: async (user, now) => {
+      const nowIso = now.toISOString();
+      const { data, error } = await supabase
+        .from("user_subscriptions")
+        .select("id, status, starts_at, ends_at")
+        .eq("user_id", user.id)
+        .eq("status", "active")
+        .lte("starts_at", nowIso)
+        .or(`ends_at.is.null,ends_at.gt.${nowIso}`)
+        .limit(1)
+        .maybeSingle();
+      return { subscription: data, error };
+    },
   });
-  if (!decision.allowed) {
-    const destination = new URL("/subscription", request.url);
+
+  if (decision.allowed) return response;
+
+  const destination = decision.destination === "account"
+    ? new URL("/account", request.url)
+    : new URL("/subscription", request.url);
+  if (decision.destination === "account") {
+    destination.searchParams.set("next", request.nextUrl.pathname);
+  } else if (decision.reason) {
     destination.searchParams.set("reason", decision.reason);
-    return applyCookiesToResponse(NextResponse.redirect(destination), refreshedCookies);
   }
 
-  return response;
+  return applyCookiesToResponse(NextResponse.redirect(destination), refreshedCookies);
 }
 
 export const config = {
   matcher: [
-    "/roadmap/:path*",
-    "/lessons/:path*",
-    "/vocabulary/:path*",
-    "/grammar/:path*",
-    "/writing/:path*",
-    "/skills/:path*",
-    "/listening/:path*",
-    "/speaking/:path*",
-    "/reading/:path*",
-    "/quiz/:path*",
-    "/mock-exams/:path*",
-    "/smart-review/:path*",
-    "/progress/:path*",
-    "/ai-tutor/:path*",
+    "/roadmap/:path*", "/lessons/:path*", "/vocabulary/:path*", "/grammar/:path*",
+    "/writing/:path*", "/skills/:path*", "/listening/:path*", "/speaking/:path*",
+    "/reading/:path*", "/quiz/:path*", "/mock-exams/:path*", "/smart-review/:path*",
+    "/progress/:path*", "/ai-tutor/:path*",
   ],
 };
