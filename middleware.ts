@@ -37,7 +37,7 @@ export async function middleware(request: NextRequest) {
   }
 
   let response = NextResponse.next({ request });
-  const refreshedCookies: Array<{ name: string; value: string; options?: Record<string, unknown> }> = [];
+  const refreshedCookies: Array<{ name: string; value: string; options?: Parameters<typeof response.cookies.set>[2] }> = [];
   const supabase = createServerClient(url, key, {
     cookies: {
       getAll() {
