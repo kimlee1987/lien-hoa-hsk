@@ -7,7 +7,7 @@ const env = {
   NEXT_PUBLIC_SUPABASE_ANON_KEY: "mock-anon-key",
 };
 
-function makeHarness({ pathname = "/lessons/unit-1", decision = { allowed: true }, authUser = { id: "mock-user" }, roleRows = [], subscription = { status: "active", starts_at: "2026-12-01T00:00:00.000Z", ends_at: "2027-01-01T00:00:00.000Z" }, authError = null, roleQueryError = null, subscriptionQueryError = null, cookieRefresh = [] } = {}) {
+function makeHarness({ pathname = "/lessons/unit-1", authUser = { id: "mock-user" }, roleRows = [], subscription = { status: "active", starts_at: "2026-12-01T00:00:00.000Z", ends_at: "2027-01-01T00:00:00.000Z" }, authError = null, roleQueryError = null, subscriptionQueryError = null, cookieRefresh = [] } = {}) {
   const calls = [];
   const requestCookieWrites = [];
   const responseInstances = [];
@@ -97,31 +97,22 @@ test("valid learner access returns the refreshed Next response and reads cookies
 
 test("auth denial redirects to account with next path and preserves refreshed cookies", async () => {
   const refreshed = [{ name: "sb-session", value: "mock-refreshed", options: { httpOnly: true, path: "/" } }];
-  const h = makeHarness({ cookieRefresh: refreshed });
-  const result = await runLearningMiddleware({
-    request: h.request, env, NextResponse: h.NextResponse, createServerClient: h.createServerClient,
-    resolveAccess: async () => ({ allowed: false, destination: "account", reason: "auth" }),
-  });
+  const h = makeHarness({ cookieRefresh: refreshed, authUser: null });
+  const result = await runLearningMiddleware({ request: h.request, env, NextResponse: h.NextResponse, createServerClient: h.createServerClient });
   assert.equal(result.url, "https://lien-hoa.example/account?next=%2Flessons%2Funit-1");
   assert.deepEqual(h.requestCookieWrites, [{ name: "sb-session", value: "mock-refreshed" }]);
   assert.deepEqual(result.cookies.written, refreshed);
 });
 
 test("subscription check failure redirects with reason=check", async () => {
-  const h = makeHarness();
-  const result = await runLearningMiddleware({
-    request: h.request, env, NextResponse: h.NextResponse, createServerClient: h.createServerClient,
-    resolveAccess: async () => ({ allowed: false, destination: "subscription", reason: "check" }),
-  });
+  const h = makeHarness({ roleRows: [{ role: "learner" }], subscriptionQueryError: new Error("mock subscription failure") });
+  const result = await runLearningMiddleware({ request: h.request, env, NextResponse: h.NextResponse, createServerClient: h.createServerClient });
   assert.equal(result.url, "https://lien-hoa.example/subscription?reason=check");
 });
 
 test("inactive subscription redirects with reason=inactive", async () => {
-  const h = makeHarness();
-  const result = await runLearningMiddleware({
-    request: h.request, env, NextResponse: h.NextResponse, createServerClient: h.createServerClient,
-    resolveAccess: async () => ({ allowed: false, destination: "subscription", reason: "inactive" }),
-  });
+  const h = makeHarness({ roleRows: [{ role: "learner" }], subscription: null });
+  const result = await runLearningMiddleware({ request: h.request, env, NextResponse: h.NextResponse, createServerClient: h.createServerClient });
   assert.equal(result.url, "https://lien-hoa.example/subscription?reason=inactive");
 });
 
