@@ -7,7 +7,7 @@ const env = {
   NEXT_PUBLIC_SUPABASE_ANON_KEY: "mock-anon-key",
 };
 
-function makeHarness({ pathname = "/lessons/unit-1", decision = { allowed: true }, authUser = { id: "mock-user" }, roleRows = [], subscription = { status: "active", starts_at: "2026-12-01T00:00:00.000Z", ends_at: "2027-01-01T00:00:00.000Z" }, authError = null, queryError = null, cookieRefresh = [] } = {}) {
+function makeHarness({ pathname = "/lessons/unit-1", decision = { allowed: true }, authUser = { id: "mock-user" }, roleRows = [], subscription = { status: "active", starts_at: "2026-12-01T00:00:00.000Z", ends_at: "2027-01-01T00:00:00.000Z" }, authError = null, roleQueryError = null, subscriptionQueryError = null, cookieRefresh = [] } = {}) {
   const calls = [];
   const requestCookieWrites = [];
   const responseInstances = [];
@@ -41,7 +41,7 @@ function makeHarness({ pathname = "/lessons/unit-1", decision = { allowed: true 
     lte(...args) { calls.push(["lte", ...args]); return this; },
     or(...args) { calls.push(["or", ...args]); return this; },
     limit(...args) { calls.push(["limit", ...args]); return this; },
-    maybeSingle: async () => ({ data: subscription, error: queryError }),
+    maybeSingle: async () => ({ data: subscription, error: subscriptionQueryError }),
   };
   const supabase = {
     auth: { getUser: async () => ({ data: { user: authUser }, error: authError }) },
@@ -58,7 +58,7 @@ function makeHarness({ pathname = "/lessons/unit-1", decision = { allowed: true 
       return {
         select(value) { calls.push(["roles.select", value]); return this; },
         eq(...args) { calls.push(["roles.eq", ...args]); return this; },
-        in(...args) { calls.push(["roles.in", ...args]); return Promise.resolve({ data: roleRows, error: queryError }); },
+        in(...args) { calls.push(["roles.in", ...args]); return Promise.resolve({ data: roleRows, error: roleQueryError }); },
       };
     }
     return query;
@@ -146,7 +146,7 @@ test("learner adapter issues subscription query with active and date bounds", as
 });
 
 test("role lookup error is passed through as a fail-closed decision", async () => {
-  const h = makeHarness({ roleRows: [], queryError: new Error("mock roles unavailable") });
+  const h = makeHarness({ roleRows: [], roleQueryError: new Error("mock roles unavailable") });
   const result = await runLearningMiddleware({
     request: h.request, env, NextResponse: h.NextResponse, createServerClient: h.createServerClient,
   });
