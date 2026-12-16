@@ -9,9 +9,9 @@
 
 ## 1. Branch and evidence verification
 
-The security branch ref resolved to baseline commit `450644907f0c0e13e42ef5bb9b757039f9d50c54`. Its parent is M31.4.103's commit `c817185dc0ddd583a79cbce3267cf1fc10293152`? **Correction:** M31.4.104's commit parent is `c817185dc0ddd583a79cbce3267cf1fc10293152`; M31.4.104 itself is the baseline used here.
+The security branch ref resolved to baseline commit `450644907f0c0e13e42ef5bb9b757039f9d50c54`.
 
-The recursive tree returned 374 entries with `truncated=false`.
+The M31.4.104 baseline commit is `450644907f0c0e13e42ef5bb9b757039f9d50c54`; its parent is `c817185dc0ddd583a79cbce3267cf1fc10293152`. The recursive tree for the baseline returned 374 entries with `truncated=false`.
 
 Branch-pinned source artifacts reviewed:
 
