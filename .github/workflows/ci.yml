@@ -1,7 +1,9 @@
 name: CI
 on:
   push:
-    branches: [main]
+    branches:
+      - main
+      - fix/grammar-retry-clear-stale-error-20261220
   pull_request:
     branches: [main]
 jobs:
