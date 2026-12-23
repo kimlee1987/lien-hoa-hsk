@@ -34,8 +34,8 @@ The current branch head is M31.4.111 commit `589af88339b5606c95935884d99341efa9a
 
 ## 2. Selected file retrieval coverage
 
-A total of 28 selected repository files were fetched by immutable commit `589af88339b5606c95935884d99341efa9a96387`. Returned blob SHAs were captured from GitHub. The selection includes:
-- 11 application/component/library files covering Admin CMS, SuperAdmin, guards, and Supabase client factories.
+A total of 29 selected repository files were fetched by immutable commit `589af88339b5606c95935884d99341efa9a96387`. Returned blob SHAs were captured from GitHub. The selection includes:
+- 13 application/component/library files covering Admin CMS, SuperAdmin, guards, and Supabase client factories.
 - All 13 files under `supabase/migrations/` in the recursive tree.
 - 3 supporting SQL/template files.
 - 1 GitHub Actions workflow definition.
