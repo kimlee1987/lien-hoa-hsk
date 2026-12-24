@@ -113,7 +113,12 @@ The role helper SQL file also contains a comment claiming prior remote applicati
 
 Read-only live checks and test execution remain blocked until the owner confirms the exact project, synthetic-only status, testcase scope, execution window, named operator/reviewer, and explicit permission. Remediation/configuration changes require separate approval.
 
-## 7. Gate and next milestone
+
+## 8. Prior milestone count reconciliation
+
+The fetched M31.4.112 document states 29 selected files, while its category breakdown states 13 application/component/library files + 13 migrations + 3 supporting SQL/template files + 1 workflow, which arithmetically totals 30 if the categories are disjoint. The document does not state that these categories overlap. Therefore the aggregate count and category breakdown are not fully reconciled. This is a documentation traceability discrepancy only; it does not invalidate the individual source SHA records already listed. M31.4.114 should produce an itemized manifest with one row per unique path and derive all category totals from that manifest before claiming a coverage count.
+
+## 9. Gate and next milestone
 
 **Security gate: NO-GO / SECURITY HOLD.**
 
