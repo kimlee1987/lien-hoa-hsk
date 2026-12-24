@@ -1,9 +1,13 @@
 name: CI
 on:
   push:
-    branches: [main]
+    branches:
+      - main
+      - fix/grammar-retry-clear-stale-error-20261220
   pull_request:
-    branches: [main]
+    branches:
+      - main
+      - fix/grammar-retry-state-20261215
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -13,5 +17,6 @@ jobs:
         with:
           node-version: 20
       - run: npm install
+      - run: npx tsc --noEmit
       - run: npm run lint
       - run: npm run build
