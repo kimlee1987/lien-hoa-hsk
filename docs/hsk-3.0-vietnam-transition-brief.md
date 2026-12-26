@@ -18,7 +18,7 @@ A Vietnam-specific public notice from the University of Social Sciences and Huma
 | The new framework uses three stages and nine levels | Chinese Test Service HSK overview | Store stage and level as framework-specific values. |
 | The official syllabus describes tasks, topics, vocabulary, grammar, and Chinese characters | Chinese Test Service syllabus | Curriculum coverage must not be reduced to a vocabulary list alone. |
 | The overview describes listening, speaking, reading, writing, and translation at advanced levels | Chinese Test Service HSK overview | Preserve skill coverage as structured metadata; apply translation only where the official level requirements call for it. |
-| USSH, VNU-HCM published a notice for an HSK 3.0 / HSK Speaking session on 2027-01-09 | University notice dated 2026-12-07 / 2026-12-08 | Vietnam-facing exam-preparation content should direct learners to verify the relevant local test center's current arrangements. |
+| USSH, VNU-HCM published a notice for an HSK 3.0 / HSK Speaking session on 2027-01-09 | University notice published in December 2026 | Vietnam-facing exam-preparation content should direct learners to verify the relevant local test center's current arrangements. |
 
 ## Official and local references
 
@@ -31,7 +31,7 @@ A Vietnam-specific public notice from the University of Social Sciences and Huma
 3. **Chinese Test Service — HSK 3.0 syllabus** — official syllabus search and level/task information  
    https://www.chinesetest.cn/syllabus
 
-4. **USSH, VNU-HCM notice** — HSK and HSK Speaking (HSK 3.0) session scheduled for 2027-01-09; notice published 2026-12-07  
+4. **USSH, VNU-HCM notice** — HSK and HSK Speaking (HSK 3.0) session scheduled for 2027-01-09; notice published December 2026  
    https://hcmussh.edu.vn/post/46419
 
 5. **CTI HSK 3.0 / HSK 2.0 exam-name correspondence notice**  
