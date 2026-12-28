@@ -26,14 +26,24 @@ test("returns an empty list for an empty successful query", () => {
   assert.deepEqual(normalizeGrammarRows([]), []);
 });
 
-test("handles null rows and absent optional fields without throwing", () => {
+test("handles null result sets and null rows without throwing", () => {
   assert.deepEqual(normalizeGrammarRows(null), []);
-  assert.deepEqual(normalizeGrammarRows([{ id: "g-1", examples: [null, {}] }]), [{
-    id: "g-1",
-    title: "",
-    level: 0,
-    pattern: "",
-    meaning: "",
-    examples: [{ zh: "", pinyin: "", vi: "" }, { zh: "", pinyin: "", vi: "" }],
-  }]);
+  assert.deepEqual(normalizeGrammarRows([null, { id: "g-1", examples: [null, {}] }]), [
+    {
+      id: "",
+      title: "",
+      level: 0,
+      pattern: "",
+      meaning: "",
+      examples: [],
+    },
+    {
+      id: "g-1",
+      title: "",
+      level: 0,
+      pattern: "",
+      meaning: "",
+      examples: [{ zh: "", pinyin: "", vi: "" }, { zh: "", pinyin: "", vi: "" }],
+    },
+  ]);
 });
