@@ -47,3 +47,17 @@ test("handles null result sets and null rows without throwing", () => {
     },
   ]);
 });
+
+test("falls back to level zero for non-finite or malformed HSK levels", () => {
+  const result = normalizeGrammarRows([
+    { id: "bad-text", hsk_level: "not-a-number" },
+    { id: "infinite", hsk_level: Infinity },
+    { id: "valid-string", hsk_level: "4" },
+  ]);
+
+  assert.deepEqual(result.map(({ id, level }) => ({ id, level })), [
+    { id: "bad-text", level: 0 },
+    { id: "infinite", level: 0 },
+    { id: "valid-string", level: 4 },
+  ]);
+});
