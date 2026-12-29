@@ -4,10 +4,13 @@ on:
     branches:
       - main
       - fix/grammar-retry-clear-stale-error-20261220
+      - test/grammar-retry-regression-20261227
   pull_request:
     branches:
       - main
       - fix/grammar-retry-state-20261215
+      - fix/grammar-retry-clear-stale-error-20261220
+      - test/grammar-retry-regression-20261227
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -17,6 +20,7 @@ jobs:
         with:
           node-version: 20
       - run: npm install
+      - run: npm test
       - run: npx tsc --noEmit
       - run: npm run lint
       - run: npm run build
