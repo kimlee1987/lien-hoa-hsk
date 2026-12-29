@@ -1,7 +1,7 @@
 # HSK 3.0 transition brief for Vietnam
 
 **Status:** Research and product-planning note; not an official exam guide  
-**Reviewed:** 2026-12-28  
+**Reviewed:** 2026-12-29  
 **Scope:** Public-source facts relevant to Liên Hoa HSK product planning in Vietnam
 
 ## Executive summary
@@ -11,6 +11,8 @@ CTI's Chinese Test Service Website announced that HSK 3.0 would launch globally 
 Vietnam-specific notices show HSK 3.0 sessions at the University of Social Sciences and Humanities, Vietnam National University Ho Chi Minh City, on **2027-01-09**, and Vinh University sessions on **2027-01-09** and **2027-03-14**. These are institution-specific notices, not a complete national calendar.
 
 A separate January 2027 HSK/HSKK notice from Hanoi National University of Education also lists **2027-01-09**, but the notice does **not explicitly identify the exam as HSK 3.0**. Do not label that session as HSK 3.0 without confirmation from the test center. Its published registration window ended **2026-12-09**, so the listed registration period has passed as of this review.
+
+CTI's official **2027 Chinese Proficiency Tests Calendar** additionally lists HSK/HSK Speaking dates on **2027-01-09** and **2027-03-14**. For January 9, the published registration deadlines are **2026-12-13** for paper-based testing and **2026-12-30** for internet-based testing at a test center. For March 14, the deadlines are **2027-02-15** (paper-based) and **2027-03-04** (internet-based at a test center). The calendar warns that individual test centers may not offer every date. These central calendar entries must not be treated as proof that a particular Vietnam center has an available session or open seats.
 
 ## Verified public-source facts
 
@@ -23,6 +25,7 @@ A separate January 2027 HSK/HSKK notice from Hanoi National University of Educat
 | USSH, VNU-HCM published a notice for an HSK 3.0 / HSK Speaking session on 2027-01-09 | University notice published 2026-12-07 | Vietnam-facing exam-preparation content should direct learners to verify the relevant local test center's current arrangements. |
 | Vinh University announced HSK 3.0 / HSKK sessions on 2027-01-09 and 2027-03-14 | Notice No. 199/TB-ĐHV dated 2026-12-09 | Treat dates, levels, formats, fees, and deadlines as test-center-specific and time-sensitive; do not present them as universal availability. |
 | Hanoi National University of Education listed an HSK/HSKK session on 2027-01-09, without naming the framework version in the notice | HNUE notice; registration window stated as 2026-11-27 to 2026-12-09 | Keep the framework version unknown until the test center confirms it; do not present the expired registration window as open. |
+| CTI's 2027 calendar lists HSK/HSK Speaking dates and separate paper-based / at-center internet registration deadlines | CTI 2027 calendar, accessed 2026-12-29 | Show central exam dates separately from local center availability; calculate registration status by format and date, and refresh from the official source. |
 
 ## Official and local references
 
@@ -35,16 +38,22 @@ A separate January 2027 HSK/HSKK notice from Hanoi National University of Educat
 3. **Chinese Test Service — HSK 3.0 syllabus** — official syllabus search and level/task information  
    https://www.chinesetest.cn/syllabus
 
-4. **USSH, VNU-HCM notice** — HSK and HSK Speaking (HSK 3.0) session scheduled for 2027-01-09; notice published 2026-12-07  
+4. **CTI — Chinese Test Dates in 2027** — official dates, format-specific registration deadlines, and result dates  
+   https://admin.chinesetest.cn/gonewcontent.do?id=51619013
+
+5. **CTI — searchable test dates** — notes that test centers may not offer every date  
+   https://www.chinesetest.cn/test-dates
+
+6. **USSH, VNU-HCM notice** — HSK and HSK Speaking (HSK 3.0) session scheduled for 2027-01-09; notice published 2026-12-07  
    https://hcmussh.edu.vn/post/46419
 
-5. **Vinh University HSK 3.0 examination notice** — Notice No. 199/TB-ĐHV dated 2026-12-09; sessions listed for 2027-01-09 and 2027-03-14  
+7. **Vinh University HSK 3.0 examination notice** — Notice No. 199/TB-ĐHV dated 2026-12-09; sessions listed for 2027-01-09 and 2027-03-14  
    https://vinhuni.edu.vn/Pages/Display.aspx/hien-tai-c/Pages/dau-c/Pages/truong-dai-hoc-vinh-thong-bao-to-chuc-ky-thi-chung-chi-tieng-trung-quoc-hsk-3-0-nam-2027-c19l0v0p0a162259.html
 
-6. **Hanoi National University of Education — January 2027 HSK/HSKK notice** — session listed for 2027-01-09; framework version not explicitly stated; registration period ended 2026-12-09  
+8. **Hanoi National University of Education — January 2027 HSK/HSKK notice** — session listed for 2027-01-09; framework version not explicitly stated; registration period ended 2026-12-09  
    https://hnue.edu.vn/tin-tuc/12483/thong-bao-ve-viec-to-chuc-thi-chung-chi-tieng-trung-quoc-hsk-hskk-thang-012027.html
 
-7. **CTI HSK 3.0 / HSK 2.0 exam-name correspondence notice**  
+9. **CTI HSK 3.0 / HSK 2.0 exam-name correspondence notice**  
    https://www.chinesetest.cn/userfiles/agreements-new/2026/11/CTI2610534-11036970.PDF
 
 ## Product requirements for Liên Hoa HSK
@@ -57,6 +66,7 @@ A separate January 2027 HSK/HSKK notice from Hanoi National University of Educat
 - Record source URL, source revision/date, rights status, reviewer, and editorial status for imported material.
 - Keep new or mapped content unpublished until source, rights, level mapping, and editorial checks are complete.
 - Link learners to the official exam provider or their selected local test center for current dates, registration windows, format, fees, and eligibility. Do not hard-code a local center's one-time schedule as a universal rule.
+- Represent central CTI dates separately from local-center availability and registration status. Do not imply a Vietnam test center offers a date unless that center has published its own notice.
 
 ## Content rights and quality guardrails
 
@@ -66,4 +76,4 @@ Do not claim HSK 3.0 compliance for a course or level until qualified reviewers 
 
 ## Non-goals
 
-This note does not reproduce the official syllabus, certify any existing Liên Hoa dataset, establish equivalence between HSK 2.0 and HSK 3.0 learning content, authorize database changes, or authorize publication of imported content.
+This note does not reproduce the official syllabus, certify any existing Liên Hoa dataset, establish equivalence between HSK 2.0 and HSK 3.0 learning content, establish local exam-seat availability, authorize database changes, or authorize publication of imported content.
