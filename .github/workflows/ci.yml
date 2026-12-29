@@ -5,6 +5,7 @@ on:
       - main
       - fix/grammar-retry-clear-stale-error-20261220
       - test/grammar-retry-regression-20261227
+      - test/grammar-level-sanitization-20261229
   pull_request:
     branches:
       - main
