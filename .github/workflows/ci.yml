@@ -9,6 +9,7 @@ on:
   pull_request:
     branches:
       - main
+      - test/grammar-retry-regression-20261227
       - fix/grammar-retry-state-20261215
       - fix/grammar-retry-clear-stale-error-20261220
 jobs:
