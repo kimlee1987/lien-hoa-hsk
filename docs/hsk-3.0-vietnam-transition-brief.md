@@ -1,7 +1,7 @@
 # HSK 3.0 transition brief for Vietnam
 
 **Status:** Research and product-planning note; not an official exam guide  
-**Reviewed:** 2026-12-29  
+**Reviewed:** 2026-12-30  
 **Scope:** Public-source facts relevant to Liên Hoa HSK product planning in Vietnam
 
 ## Executive summary
@@ -12,7 +12,9 @@ Vietnam-specific notices show HSK 3.0 sessions at the University of Social Scien
 
 A separate January 2027 HSK/HSKK notice from Hanoi National University of Education also lists **2027-01-09**, but the notice does **not explicitly identify the exam as HSK 3.0**. Do not label that session as HSK 3.0 without confirmation from the test center. Its published registration window ended **2026-12-09**, so the listed registration period has passed as of this review.
 
-CTI's official **2027 Chinese Proficiency Tests Calendar** additionally lists HSK/HSK Speaking dates on **2027-01-09** and **2027-03-14**. For January 9, the published registration deadlines are **2026-12-13** for paper-based testing and **2026-12-30** for internet-based testing at a test center. For March 14, the deadlines are **2027-02-15** (paper-based) and **2027-03-04** (internet-based at a test center). The calendar warns that individual test centers may not offer every date. These central calendar entries must not be treated as proof that a particular Vietnam center has an available session or open seats. The calendar table labels this series as HSK Levels 1–6 plus HSK Speaking, while the HSK 3.0 overview describes a three-stage, nine-level framework. Keep that distinction visible: do not infer that the calendar table fully represents all nine HSK 3.0 levels without version-specific CTI or test-center confirmation.
+CTI's official **2027 Chinese Proficiency Tests Calendar** additionally lists HSK/HSK Speaking dates on **2027-01-09** and **2027-03-14**. For January 9, the published registration deadlines are **2026-12-13** for paper-based testing and **2026-12-30** for internet-based testing at a test center; the at-center internet registration deadline is today as of this review. For March 14, the deadlines are **2027-02-15** (paper-based) and **2027-03-04** (internet-based at a test center). The calendar warns that individual test centers may not offer every date. These central calendar entries must not be treated as proof that a particular Vietnam center has an available session or open seats. The calendar table labels this series as HSK Levels 1–6 plus HSK Speaking, while the HSK 3.0 overview describes a three-stage, nine-level framework. Keep that distinction visible: do not infer that the calendar table fully represents all nine HSK 3.0 levels without version-specific CTI or test-center confirmation.
+
+A live CTI test-center directory snapshot reviewed on **2026-12-30** lists an internet-based HSK session at **Dong A University (Da Nang)** on **2027-01-09 at 14:00** and **2027-03-14 at 14:00**, both marked “register now” on the directory page. The same directory lists HSK and “New HSK Speaking” sessions at **Ho Chi Minh City University of Education** on **2027-01-09**, with registration shown as not yet begun for the listed levels, and on **2027-01-23**, with on-site registration shown for the listed levels. These are time-sensitive directory snapshots, not confirmation of remaining seats, eligibility, or a specific HSK framework version. Confirm directly with the center before displaying an actionable availability claim.
 
 ## Verified public-source facts
 
@@ -25,7 +27,8 @@ CTI's official **2027 Chinese Proficiency Tests Calendar** additionally lists HS
 | USSH, VNU-HCM published a notice for an HSK 3.0 / HSK Speaking session on 2027-01-09 | University notice published 2026-12-07 | Vietnam-facing exam-preparation content should direct learners to verify the relevant local test center's current arrangements. |
 | Vinh University announced HSK 3.0 / HSKK sessions on 2027-01-09 and 2027-03-14 | Notice No. 199/TB-ĐHV dated 2026-12-09 | Treat dates, levels, formats, fees, and deadlines as test-center-specific and time-sensitive; do not present them as universal availability. |
 | Hanoi National University of Education listed an HSK/HSKK session on 2027-01-09, without naming the framework version in the notice | HNUE notice; registration window stated as 2026-11-27 to 2026-12-09 | Keep the framework version unknown until the test center confirms it; do not present the expired registration window as open. |
-| CTI's 2027 calendar lists HSK/HSK Speaking dates and separate paper-based / at-center internet registration deadlines | CTI 2027 calendar, accessed 2026-12-29 | Show central exam dates separately from local center availability; calculate registration status by format and date, and refresh from the official source. |
+| CTI's 2027 calendar lists HSK/HSK Speaking dates and separate paper-based / at-center internet registration deadlines | CTI 2027 calendar, accessed 2026-12-30 | Show central exam dates separately from local center availability; calculate registration status by format and date, and refresh from the official source. |
+| CTI's test-center directory lists 2027 sessions at Dong A University and Ho Chi Minh City University of Education, with differing registration statuses | CTI test-center records, snapshot reviewed 2026-12-30 | Treat directory status as a dated snapshot; verify directly with the center before showing seats, eligibility, framework version, or booking availability. |
 
 ## Official and local references
 
@@ -43,6 +46,12 @@ CTI's official **2027 Chinese Proficiency Tests Calendar** additionally lists HS
 
 5. **CTI — searchable test dates** — notes that test centers may not offer every date  
    https://www.chinesetest.cn/test-dates
+
+10. **CTI — Dong A University (IBT) test-center record** — lists HSK sessions on 2027-01-09 and 2027-03-14; directory snapshot reviewed 2026-12-30  
+    https://old.chinesetest.cn/getkdinfo.do?id=46750135
+
+11. **CTI — Ho Chi Minh City University of Education (IBT) test-center record** — lists HSK and New HSK Speaking sessions, including 2027-01-09 and 2027-01-23; directory snapshot reviewed 2026-12-30  
+    https://old.chinesetest.cn/getkdinfo.do?id=44432194
 
 6. **USSH, VNU-HCM notice** — HSK and HSK Speaking (HSK 3.0) session scheduled for 2027-01-09; notice published 2026-12-07  
    https://hcmussh.edu.vn/post/46419
